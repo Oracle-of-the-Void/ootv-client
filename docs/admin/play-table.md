@@ -1,6 +1,6 @@
 # Play table
 
-Last updated: 2026-11-28 (the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187 (the `play` description says all of it; section at the end); before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
+Last updated: 2026-11-28 (the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
 
 Before that: 2026-11-25 (player triggers, printed values, step points, one waive word, ootv-play [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804) to [#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807), l5r/play version 241, `l5r/fields` 181 (the `play` description says all of it). Config: version 241, the moment `drawshort {drawshort: draw}` (a player should draw a Fate card and can't: Doom of the Dark Lord, [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804)), `modifiers.waive.text` for the one general waive word, and `joins[requirement].ignore` empty: a waive is no longer one of the Honor Requirement's own ways past it ([#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807)).
 
@@ -15,7 +15,7 @@ Before that: 2026-11-23 (the decisions-page changes, ootv-play [#745](https://gi
 The play table (`/play/`, repo `ootv-play`; on preview only so far) plays a game from its table config: the
 zones, the layout rows, setup, card states, counters, the turn's phases and the attack, and the rules that
 change by arc. The live site reads it from the settings (`oracle-all-structure`), item **`<game>/play`**; L5R's
-is `l5r/play`, created 2026-11-03 at version 1, now version 246. There's no Admin editor for it yet.
+is `l5r/play`, created 2026-11-03 at version 1, now version 247. There's no Admin editor for it yet.
 
 ## Where it comes from
 
@@ -330,7 +330,7 @@ Rules an Event holds for a while (Emperor's Peace, Proposal of Peace, Alliance) 
 Card text that isn't an action, the last three groups (the user: "do all the remaining"), on 21 Imperial cards, read from their Obsidian wording.
 
 - **Triggers** (card rule `play.when.Imperial`, a list of `{"at", "from", "if", "unless", "text", "effects", "must", "ifnone", "instead"}`). One runner does them all (2026-11-08), so a new card that "works like" one of these is a card edit, not a table change:
-  - `at`: a phase's name (its player's phase begins), or a moment `l5r/play` `moments` declares (one it doesn't never fires): `always` (checked after every action), `straighten` (with `"instead": true` it stays bowed), `straightened` (bowed to unbowed, any way), `combat` (a battle begins where its unit is), `stepend` (a battle step ends), `battleend` (resolved or ended), `duelwon` (it, or the card it's on, wins a duel), `provincefell` (one of its player's Provinces), `honorlost` (its player loses Honor in an action of the card it's on), `produced` (it produced Gold). A card can also gain triggers in play (`{"gain": {"when": [...]}}`: Imperial Quest). `from`: `dead` or `honorabledead`, for a phase's trigger on a card dead in its player's discard pile.
+  - `at`: a phase's name (its player's phase begins; `{start: <phase>, whose: any | theirs}` hears it in any player's phase, or only another player's, since ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834): Mantis Samurai), or a moment `l5r/play` `moments` declares (one it doesn't never fires): `always` (checked after every action), `straighten` (with `"instead": true` it stays bowed), `straightened` (bowed to unbowed, any way), `combat` (a battle begins where its unit is), `stepend` (a battle step ends), `battleend` (resolved or ended), `duelwon` (it, or the card it's on, wins a duel), `provincefell` (one of its player's Provinces), `honorlost` (its player loses Honor in an action of the card it's on), `produced` (it produced Gold), `honorgained` (its player gains Honor in an action or battle it is involved in, l5r/play 247: Your Life is Mine), `overpaid` (its player paid for a card with more Gold produced than the price, l5r/play 247: Storehouses). A card can also gain triggers in play (`{"gain": {"when": [...]}}`: Imperial Quest). `from`: `dead` or `honorabledead`, for a phase's trigger on a card dead in its player's discard pile.
   - `if` / `unless`: `self` or `host` (a match, plus `state`, `tokens` as a word or `{"has", "min", "max"}`, and `holds`), `count` (`{"of": "honorabledead", "min": 1}`), `battle` (`{"morethan": 2}`: its army's Force more than twice the other's, which a battle ended without resolution doesn't have, so it doesn't fire; `"side"`, `"unopposed": true`, `"step"`: a battle step's name). A condition the table doesn't know never fires.
   - `effects`: any of an action's effects, its player acting. `must`: a pick its player makes first (another card in its unit to destroy, with `ifhost` `{"pass": "right", "attach": ...}` for what happens when that's its own Personality, itself back from the dead, a Personality to overlay, or any card in play with a token, with the pick's own `effects`); `"may": true` gives it a Decline button. `ifnone`: what happens when there's nothing to pick. `text`: what the log calls it.
   - Effects gained for these: `"other": true` (not the card itself), `if`/`unless` with `state` and `tokens`, and a negative token `count` (that many off; token `"*"`: any kind).
@@ -2605,3 +2605,91 @@ merged to main da8d6eda). The engine words are in the ootv-play README and the `
   Calculations).
 - Bundle fixes (no rule change): the how-long menu orders scenes by nesting; a duel's terms leave out the cards its own
   step turned face up.
+
+## The AJ, AK, AL and AM rows of Play Engine Asks (2026-11-28, l5r/play version 247, l5r/fields 188)
+
+ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834) (one bundle of the local batch;
+merged to main 856a5d76). The engine words are in the ootv-play README (the AJ table rows and the sections from "A
+cancel of what lowers a stat" to "a card field set for good") and the `l5r/fields` `play` description. Each word below
+is a generic engine word; the card it was made for is the example.
+
+**Config** (l5r/play 247, 2 paths):
+
+- `moments.honorgained {countergain: honor, by: involved}`: a player gaining Honor in an action, or in a scene resolved
+  at an area, heard by each of their cards in play involved in it (the acting card, its targets, a card its effects
+  changed, a card out there on a side). In its triggers the amount `{of: gained}` is that gain and `to: controller, of:
+  giver` the player of the card that gave the trigger. Every gain is read before any trigger runs, so a trigger's own gain
+  isn't heard again (Your Life is Mine).
+- `moments.overpaid {leftover: gold}`: heard once a purchase is paid with more Gold produced than its price, of the card
+  bought (Storehouses).
+
+**Words** (engine; the shape, then the card):
+
+- Refusals and costs:
+  - `open {refusecost: {discard: {pick: {from: <pile role>, count: n}}}}`: a refusal priced as a discard of the asked
+    player's own cards from that pile, offered only while they have that many, picked by them (Streets of Otosan Uchi).
+  - A Reaction's cost amount reads the card it is about (`cost.counter {id, n: {of: paid}}`: Counterfeit); its cost
+    subject is only a card (an area subject is left out).
+  - The condition `holder: <condition>`: a cost entry `on: all` judged on its own card rather than the card paid for
+    (Bayushi Kachiko: Shadowlands cards cost 2 more while she is honorable).
+  - A card's own price `{on: self, cost: {set}}` reads its `if`, `unless` and `players` as every cost entry does.
+- Moving:
+  - `move {to: switch, with: self | {target: n} | <who>}`: the target's group and that card's change places, checked and
+    moved as the two-target switch (Bayushi Tangen, Kappuksu).
+  - A move with `shuffle {zone}` in the same effect moves the card, then shuffles each pile of that kind it went into.
+  - A `place`'s `onto` is read by the one matcher (condition card keys too); the condition `fought {scene, at: last}`
+    is the scene just resolved (Spoils of War).
+- Triggers and moments:
+  - A phase trigger `at {start: <phase>, whose: any | theirs}`: heard as that phase begins for any player, or only for
+    another player (Mantis Samurai straightens in each player's Straighten Phase).
+  - A player's gained trigger `fromarea: target | {target: n}`: only a card that came from the area picked in that slot
+    (Oni Warding).
+  - A moment's `from: here`: the card left the area this card is at (River Region).
+  - Config moments `{leftover: <resource>}` and `{countergain: <counter>, by: involved}` (above); a Reaction carried
+    with a purchase passes the number its player says (`x`) to its action (Storehouses).
+  - An after's event `{<moment>, scene, result: win | lose | tie}`: the scene's resolution point, read by the verdict
+    for this player's side (Surrender).
+- Conditions and targets:
+  - `x {min, max}`: the number the player said is within the bounds, each a number or an amount (Kage).
+  - `odd: <amount>` (with `unless`, an even one: Mirror Image).
+  - `strength {min, max, kind}`: the strength of the effect the reacted action makes (Catching the Wind's Favor).
+  - `in {scene, step}` for a scene without side cards: open at a step by name or placing kind (Arrival of the
+    Unicorns).
+  - The card key `opposed: <match>`: its group is opposed by a card that fits (The Great Bear).
+  - The match key `gives {tokens: <word> | {has: [words]}}`: its own code under the rule set makes such a token
+    (Garden of Purification).
+  - A target's `atarea: true` before the scene at an area opens: the area this card's group is out at (Lieutenant
+    Tsanuri).
+  - The who word `owngroup` of a card gone off its host: the group it was in as it left (Ancestral Armor of Phoenix
+    Clan).
+- Effects:
+  - A choose pick's `count: <n | amount>` beside `again: true`: at most that many chosen (Kage).
+  - `choose {by: opposed}` (the facing side's own player); a Reaction's choice asked while its event waits keeps the
+    event, so `spare: true` `to: chosen` or `{attached, of: chosen}` keeps cards off the resolution as it runs again,
+    and the amount `{of: spared}` counts them (Surrender).
+  - `award {each: n, to}`: each card the resolution destroys earns the destroying side's player n in place of the
+    rule's award, a loss below nothing (Surrender).
+  - A `redirect`'s `of: {named: <name>}` (its `aimed` read from the card that cost pick took) and `aimed: onside`
+    (Catching the Wind's Favor).
+  - A cancel's `negate {action: {lowers: <stat>}, aimed: <match>}`: an action one of whose own effects lowers that stat
+    on a card that fits; a token is no lowering (Shashakar).
+  - `prevents` `unless: {with: <match>}`: it doesn't bind when a card that fits is in the army the holder's group joins,
+    there already or placed in the same move (Bayushi Baku).
+  - `instead {when, of, effects}` with `of` naming other cards than the subject: it reads every card the moment was
+    heard for and runs its effects once per card replaced, that card their subject (attached ones first; one taken
+    along is not acted on again; no "which card?" asked): Cremation `{when: destroy, of: inplay, effects: [{remove:
+    subject}]}`, Ancestral Armor of Phoenix Clan `of: owngroup`. `instead {when: discard, to}` also reroutes a card put
+    on a discard pile by hand (River Region).
+  - A gained replacing trigger with `once` or `uses` is used up as it replaces (Mirror Image).
+  - `waive {prevents: win | true, by: <victory check name>, if}`: sets aside every rule stopping its player's victory
+    by that check; a waive with `by` is reached only by that check (Bayushi Kachiko, `by: honor`).
+  - `key: <word>` on a change effect (`add`, `set`, a flag, `gain`, `copy`) keeps what it makes under that name, and
+    `remove {gained: <word>}` ends every change this card made under it ("loses this change if it performs this action
+    again": Ninja Shapeshifter).
+  - `copy {from: <who>, kinds}` works as an effect resolving, not only as a pick made as the action is taken (Ninja
+    Shapeshifter).
+  - `set {<card field>: <value> | [values], keep: true}, until: ever` on a config `cardfields` field: for good, kept in
+    the card's given fields and read by every field reader, the Unique rule and the same-name readers (Isha is
+    considered to be Qamar: `{set: {title: [Qamar], keep: true}, until: ever, to: self}`).
+  - `until {cancelled: event}` in a Reaction: what it made ends if the event it answers is cancelled for its card, the
+    whole action or its group's move ("if this unit enters the battle").
