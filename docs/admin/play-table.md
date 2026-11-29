@@ -1,6 +1,6 @@
 # Play table
 
-Last updated: 2026-11-28 (the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
+Last updated: 2026-11-28 (the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
 
 Before that: 2026-11-25 (player triggers, printed values, step points, one waive word, ootv-play [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804) to [#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807), l5r/play version 241, `l5r/fields` 181 (the `play` description says all of it). Config: version 241, the moment `drawshort {drawshort: draw}` (a player should draw a Fate card and can't: Doom of the Dark Lord, [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804)), `modifiers.waive.text` for the one general waive word, and `joins[requirement].ignore` empty: a waive is no longer one of the Honor Requirement's own ways past it ([#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807)).
 
@@ -15,7 +15,7 @@ Before that: 2026-11-23 (the decisions-page changes, ootv-play [#745](https://gi
 The play table (`/play/`, repo `ootv-play`; on preview only so far) plays a game from its table config: the
 zones, the layout rows, setup, card states, counters, the turn's phases and the attack, and the rules that
 change by arc. The live site reads it from the settings (`oracle-all-structure`), item **`<game>/play`**; L5R's
-is `l5r/play`, created 2026-11-03 at version 1, now version 247. There's no Admin editor for it yet.
+is `l5r/play`, created 2026-11-03 at version 1, now version 248. There's no Admin editor for it yet.
 
 ## Where it comes from
 
@@ -2693,3 +2693,54 @@ is a generic engine word; the card it was made for is the example.
     considered to be Qamar: `{set: {title: [Qamar], keep: true}, until: ever, to: self}`).
   - `until {cancelled: event}` in a Reaction: what it made ends if the event it answers is cancelled for its card, the
     whole action or its group's move ("if this unit enters the battle").
+
+## The AN and AO rows of Play Engine Asks (2026-11-28, l5r/play version 248, l5r/fields 189)
+
+ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835) (one bundle of the local batch). The engine
+words are in the ootv-play README (sections "AN rows" and "AO rows") and the `l5r/fields` `play` description. Each word
+below is a generic engine word; the card it was made for is the example. With this bundle every Imperial-arc card in the
+review has its play code.
+
+**Config** (l5r/play 248, 14 paths):
+
+- `counters[0].negative: true`: an Honor cost is paid at any Honor, 0 or below (Bayushi's Labyrinth).
+- `scenes.attack.points`: the attack's Infantry Maneuvers and Cavalry Maneuvers are points, with the moments
+  `infantrybegins` and `cavalrybegins` (Bayushi Hisa).
+- `afters.lobbying.point: lobbyautomatic`: a Reaction to lobbying is answered before the automatic take of an
+  uncontrolled Favor (The Perfect Gift, Fight for My Favor).
+- `families`: the family names a Personality's name may carry, read from the first word of the title and of the name
+  after Experienced (Know the School).
+- `moments.turnstart`, `moments.fromhand` (a card put into play from a hand), `moments.phaseunbowed`.
+- `modifiers.refusecost` (a challenger's price to refuse: Bayushi Yokuan), `attachlimits[2].raise` (the Spell limit
+  takes its host's raise), `flags.guarded`, and the terms `side` (also within `if`/`unless`) and `to: army` (within a
+  redirect).
+
+**Words** (engine; the shape, then the card):
+
+- Timing:
+  - A Reaction gated `after {event: {bringing, by}}` answers a card coming into play from a hand before it enters
+    (Distractions of the Flesh), with the who word `bringing`, `instead {when: enter}` and the players word
+    `{to: controller, of: bringing}`.
+  - A Reaction to a step fires the step's taken-back triggers again after it (Kotaro).
+  - `from: {turns: n}` (a lasting thing that begins on its player's nth turn from now); a gained phase trigger
+    `{start, whose: giver}` and `once: true`.
+- Conditions and amounts: `thisturn {scene}` (actions since a scene opened: Plains of the Emerald Champion), `free`,
+  `enterloses`, `side: opposed` with `has`, `controller: giver`, amounts `{of: drawn, field}`, `{strengths}`,
+  `{count, best}`, `amount {of, min, max}`; the card facts `family` and `recorded {scene, from}`.
+- Who words and targets: `area`, `user` (the card that used an action: Unattuned), `{role}`; a card target's
+  `owner: same` and `attachedtoo`, an area target's `here: false`, a face-down target's `from` and `whose`; `choose`
+  `atleast`, `total`, a value option `not: own` and `{each: value, of: family}`.
+- Effects:
+  - `make {self: true}`: the action's own card comes into play as the made card (Arrival of the Emerald Champion).
+  - `remove {role}` / `return {role}`: a table card out of the game; while out it can't be taken or lobbied for, and the
+    table shows no disc for it (Kachiko's Kiss).
+  - `aside {who, until, back}`, `refill {zone: area, face: up}` and a held face-up `refill` (Essence of Air),
+    `retoken`, `discard {top}`, `set` given fields, `look: hand` with `random` and `look: target`, `bonus {swap}`.
+  - A change `negate` with `attachments: true` cancels the bonuses attachments print (West Wall of Otosan Uchi), and with
+    `where: here` and `new: true`; a redirect `to: host | side` and `aimed: {keyed}`.
+- Held rules and modifiers: `unstoppable`, `gaincap`, `tokenscale`; `prevents {action, where, max, per: player,
+  before}` and a held negate entry `{by: {action}}`; a stop `on: area`; `once` on self until the turn ends, and a once
+  per title with a key; `present {once: action}` (Touching the Soul); `attachlimit max: any`; `sceneset share`; a
+  scene view's `counters`.
+- Fixes: an action whose effects wait for a Reaction keeps its record of being taken; a card from the hand that put
+  itself into play is no longer left in both the active area and play after a Reaction to it.
