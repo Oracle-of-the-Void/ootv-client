@@ -1,6 +1,6 @@
 # Play table
 
-Last updated: 2026-11-29 (the Three Dynasties rule set, ootv-play [#837](https://github.com/Oracle-of-the-Void/ootv-play/pull/837), its own game file `games/l5r3d.json` on preview, in development; l5r/play unchanged at 248, `l5r/fields` 190 (the `play` description says its card words; section at the end); before that the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
+Last updated: 2026-11-29 (Three Dynasties round 2, ootv-play [#838](https://github.com/Oracle-of-the-Void/ootv-play/pull/838), bundles K1–K6 and the `fixes` key, `games/l5r3d.json` only; l5r/play unchanged at 248, `l5r/fields` 191 (section at the end); before that the Three Dynasties rule set, ootv-play [#837](https://github.com/Oracle-of-the-Void/ootv-play/pull/837), its own game file `games/l5r3d.json` on preview, in development; l5r/play unchanged at 248, `l5r/fields` 190 (the `play` description says its card words; section at the end); before that the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
 
 Before that: 2026-11-25 (player triggers, printed values, step points, one waive word, ootv-play [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804) to [#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807), l5r/play version 241, `l5r/fields` 181 (the `play` description says all of it). Config: version 241, the moment `drawshort {drawshort: draw}` (a player should draw a Fate card and can't: Doom of the Dark Lord, [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804)), `modifiers.waive.text` for the one general waive word, and `joins[requirement].ignore` empty: a waive is no longer one of the Honor Requirement's own ways past it ([#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807)).
 
@@ -2767,7 +2767,7 @@ description; each is a generic engine word any game can use.
 - Timing: `Engage`, `Dynasty`, `Interrupt`, `Response` added. Interrupts and Responses may not answer an Interrupt or
   Response action; a Response resolves after what it answers (`reacting`). Reactions go in turn order from the turn's
   player (`reactorder {from: turn}`).
-- Every action: once per turn unless Repeatable (`actions.limit`), none from a bowed card unless Tireless
+- Every action: once per turn unless Repeatable or carrying its own once per battle (`actions.limit`), none from a bowed card unless Tireless
   (`actions.state`). A Recon action marks the Provinces it targeted for the turn (`actions.marks`). A Ring played
   from the hand doesn't bow (`fromhand` `waive`).
 - Player abilities: every player has Dynasty Discard, Kharmic (Fate), Kharmic (Dynasty), Legacy, Proclaim, Conqueror,
@@ -2823,3 +2823,38 @@ description; each is a generic engine word any game can use.
 - Fixed for every game: a target slot's side read against the first pick only for later slots; `inplay {whose}` and
   `notwith` read as they should; words no reader takes are refused as the code is tried; an `upto` slot ends at a
   pick of the other shape.
+
+## Three Dynasties round 2 (2026-11-29, in development, l5r/fields 191)
+
+ootv-play [#838](https://github.com/Oracle-of-the-Void/ootv-play/pull/838): the six bundled engine asks K1–K6 (about
+80 cards), turned on in `games/l5r3d.json` only. Imperial and LBS play as before: every new word and every fault fix is
+off unless a game's config turns it on, the fixes by the new key `fixes {<name>: true}`. l5r/play is unchanged (248).
+
+**Changed in `games/l5r3d.json`**: `actions.limit` also frees an action carrying its own once per battle; `looking
+{hold: true}`; `purchase.paidby: true`; `addcost {name: Invest, raises: true}` (CR I10); afters `wonturn`, `wonraidturn`;
+moments `discardedfor`, `handdiscardedfor`, `effectdiscarded`, `acted`, `assigned`, `attached`, `fromhand`; all ten
+`fixes` on.
+
+**New and widened words** (engine; the shape, then the card):
+
+- The answered action (K1): a Reaction's gate `after {event: {action: {timing, keywords, card, by, any}, moved, drew}}`
+  reads the action it answers (Latest Fashions: "it targeted or was from this Personality"); `aimed {all}`; who words
+  `reactedtargets`, `aimed`, `moved`; `until {resolved: event}` (until the answered action is done); conditions
+  `acted {by}` and `turned {to, by: this}`.
+- Use limits (K2): an action's `ability: <name>` (two printed actions of one ability count once); effect `{limit: {add,
+  of, choose, after}}` and bonus `{limit}` for extra uses (Again!); bonus `{action, keywords}`; a player's gained
+  trigger's `once` counted per player and giver; a replacing destroy trigger's `once`.
+- A card's own Gold (K3): `play.produce.extra {add, for}` (earmarked: Platinum Mine), `play.produce {add, if, unless}`
+  (House of Virtues); `purchase.paidby` and the condition `paidby` (Vast Paddy Fields); `addcost` and
+  `play.addcost.<rules>` (Invest: the table asks each optional cost yes or no), the condition `{paid: <name>}`.
+- Counting (K4): an amount's `group: true` on any field (Hired Killer); a unit match `{sum: <field>, min, max}` (Akaru
+  no Oni); a fact's `turn: true` (Yogo Jun); `player {highest | lowest: <amount>, alone}` (Ring of the Void); `did
+  {this: phase}`; a gained trigger's `anywhere: true` (Air Dragon) and `at {end: this}` (Honesty).
+- Found cards (K5): who word `found` and `if {found}`; `refill {zone, with, face}`; a search's `to {zone}` (Jade Pearl
+  Inn); a look's `{to: play}`, `rest`, `must`, held by `looking {hold}` (Banish All Shadows, Forced Conscription);
+  `freeaction {only: {card}}`; a cost `{remove: who}`.
+- Faults (K6, behind `fixes`): `to: target` reaches the target players for a counter change; a recorded field changed on
+  a card is read by the scene total (Weigh the Cost); a player's gained trigger fires once per moment; a lent trigger's
+  question keeps its giver; `if {side, has}` from a card not in play (Covert Attack); `other` on a bonus, in `inplay`
+  and on a choose option; `at {end, whose}` (Heaven Has No Justice); words read as nothing are refused as the code is
+  tried.
