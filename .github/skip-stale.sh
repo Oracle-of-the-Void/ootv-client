@@ -17,3 +17,4 @@ for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?branch=
   fi
 done
 echo "current=$current" >> "$GITHUB_OUTPUT"
+
