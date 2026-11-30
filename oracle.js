@@ -4260,7 +4260,10 @@ function renderlist(list,switchview=true,listoutput=null) {
 //   also doesn't need forms to be loaded
 //   TODO: why did i blow past waiting on templates... is that right?   i think i messed this up
 // from is for continuing and getting more entries from a query
+var searchdrawcount = 0;      // counts dosearch calls: a split redraw (below) gives way to a later one
+var searchdrawsplit = false;  // true while a view or size button's activatetemplate calls dosearch
 function dosearch(from=0,forcedata=false,skipload=false) {
+  searchdrawcount++;
   mobilesearchtoggle(false); // narrow screens: close the search panel to show the results
   if((getactivetemplate('search') === undefined) && !forcedata && !skipload) {
 	  console.log("templates not loaded yet");
@@ -4344,17 +4347,31 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 	  searchcache[database]['querydata'][qs].forEach(function(cid) {
 	    data.push(cache_card_fetch(cid));
 	  });
-	  $("#resultsearch").html(rendercards(data,datarequest,qs));
-	  dosearchpostcallback(qs);
-	  if(from == 0) {
-	    defaultcard(qs);
-	  }
-	  updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
-	  if(from == 0 && datarequest.artphoto && typeof artphotoresults === 'function') {
-	    artphotoresults(datarequest.artphoto, null);
-	  }
-	  if(from == 0 && datarequest.family) {
-	    familytreepanel(qs, null);
+	  var html = rendercards(data,datarequest,qs);
+	  var draw = function() {
+	    var pieces = drawlaterok();
+	    $("#resultsearch").html(html);
+	    if(pieces) { drawlater($("#resultsearch")[0]); }
+	    dosearchpostcallback(qs);
+	    if(from == 0) {
+	      defaultcard(qs);
+	    }
+	    updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
+	    if(from == 0 && datarequest.artphoto && typeof artphotoresults === 'function') {
+	      artphotoresults(datarequest.artphoto, null);
+	    }
+	    if(from == 0 && datarequest.family) {
+	      familytreepanel(qs, null);
+	    }
+	  };
+	  // a view button's redraw (activatetemplate) from the top of the page: the html is built in this task and put in the
+	  // page after the next frame, so a tap made meanwhile is answered between the two (INP). Not if another search or redraw
+	  // started in between: that one draws. Everyone else gets the results drawn before dosearch returns, as ever
+	  var drawing = ++searchdrawcount;
+	  if(searchdrawsplit && from == 0 && drawlaterok()) {
+	    afterpaint(function() { if(searchdrawcount == drawing) { draw(); } });   // a frame between: a bare timeout ran before the waiting tap
+	  } else {
+	    draw();
 	  }
   } else {
 	  if(from<1){
@@ -4390,7 +4407,9 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 			      $(".moreloading").remove();
 			      $("#resultsearch").append(html);
 		      } else {
+			      var pieces = drawlaterok();
 			      $("#resultsearch").html(html);
+			      if(pieces) { drawlater($("#resultsearch")[0]); }
 			      searchcache[database]['querydata'][qs] = [];
 		      }
 		      updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
@@ -9283,6 +9302,34 @@ function showview(view) {
 	if(view == 'resultpublic' && lastpublicquery === null && !publicsearching) publicsearch(0, null, true);
     });
 }
+// Results drawn in pieces: all the rows go into the page as before, so everything that works on them afterwards still
+// does, but only the first screenful is shown; the rest (.drawlater, display: none in oracle.css) is shown a dozen rows a
+// frame. One frame drawing 50 results was ~450 ms on a phone at 10x CPU, and a tap during it waited that long (INP,
+// 2026-11-30). Only from the top of the page: further down, the short page would pull the scroll position up
+var DRAWLATERROWS = 12;
+function drawlaterok() {
+    return [document.scrollingElement, $('.ui-layout-center')[0], $('#maincontent')[0]].every(function(el) { return !el || el.scrollTop < 100; });
+}
+function drawlater(area) {
+    var rows = area.children;
+    if(rows.length <= DRAWLATERROWS * 2) { return; }
+    for(var i = DRAWLATERROWS; i < rows.length; i++) { rows[i].classList.add('drawlater'); }
+    // enough rows to fill the screen and half again (a wide window's picture grid needs more than a dozen)
+    // (short rows, Simple List, may all be needed: what follows the rows must start below the screen, or it would be seen moving)
+    while(area.getBoundingClientRect().bottom < window.innerHeight * 1.5 && drawlatershow(area)) { }
+    if(!area.drawlaterrunning) {
+	area.drawlaterrunning = true;
+	afterpaint(function step() {
+	    if(drawlatershow(area)) { afterpaint(step); } else { area.drawlaterrunning = false; }
+	});
+    }
+}
+// shows the next rows; false when none were left
+function drawlatershow(area) {
+    var rest = area.querySelectorAll(':scope > .drawlater');
+    for(var i = 0; i < rest.length && i < DRAWLATERROWS; i++) { rest[i].classList.remove('drawlater'); }
+    return rest.length > 0;
+}
 // run fn after the browser has painted what the current task changed. A tap's handler shows its answer (the view, the
 // button lit), then the heavy drawing runs here, so the tap's Interaction to Next Paint doesn't wait for it (Search Console:
 // INP 341 ms on phones, 2026-11-05). requestAnimationFrame runs just before the paint; the timeout then lands after it.
@@ -10272,8 +10319,12 @@ function gamesymbols(symbols) {
   var res = symbols.map(function(s) { return [new RegExp(s[0], 'g'), s[1]]; });
   return function(area) {
     if(!res.length) { return; }
-    $(area+" .listbody").html(function(index, html) {
-      return res.reduce(function(h, r) { return h.replace(r[0], r[1]); }, html);
+    // only the rows a symbol was found in are written back: rewriting all 50 results' html was ~60 ms of a phone's
+    // redraw at 10x CPU (INP, 2026-11-30)
+    $(area+" .listbody").each(function() {
+      var html = this.innerHTML;
+      var out = res.reduce(function(h, r) { return h.replace(r[0], r[1]); }, html);
+      if(out !== html) { $(this).html(out); }
     });
   };
 }
@@ -10382,7 +10433,8 @@ function gamerow(data, r) {
   return '<dt>'+label+'</dt><dd'+(r.ddclass ? ' class="'+r.ddclass+'"' : '')+'>'+v+'</dd>';
 }
 
-function activatetemplate(type,template) {
+// split: a view or size button's tap, whose search redraw may take two tasks (dosearch)
+function activatetemplate(type,template,split) {
   templates[database]['active'][type] = template;
   // a card or visual template sets that view's size toggle
   if(['card','visual'].includes(template.replace(/-premium$/,'')) && type in largeview) {
@@ -10390,7 +10442,8 @@ function activatetemplate(type,template) {
   }
   if(type == 'search') {
 	  if( $('#lastsearchquery').val() ) {
-	    dosearch(0);
+	    searchdrawsplit = !!split;
+	    try { dosearch(0); } finally { searchdrawsplit = false; }
 	  }
   }
   if(type == 'list') {
@@ -10495,7 +10548,7 @@ function viewbutton(template) {
   }
   var lit = template.replace(/-premium$/,'');
   $("#templatebuttons button[data-template]").each(function() { $(this).toggleClass("searchviewactive", $(this).data("template") == lit); });
-  afterpaint(function() { activatetemplate(type,template); });   // redrawing the results is the slow part (INP)
+  afterpaint(function() { activatetemplate(type,template,true); });   // redrawing the results is the slow part (INP)
 }
 // saved view defaults: users.settings[database] = {search, card, list, sort, sortdir, sortmode, mobile: {same keys}}, saved via /user?settings=
 // (settings[database].folders, the directory folders, shares the object: saves here keep it)
@@ -10654,7 +10707,7 @@ function setlargeview(large) {
 	    // the button lights now, the redraw waits for the paint, as in viewbutton (INP: 310-380 ms on a phone at 10x CPU
 	    // with 50 results, 2026-11-30). The template is set at once: a second tap, or a search, reads it
 	    active[type] = want;
-	    afterpaint(function() { if(active[type] == want) { activatetemplate(type,want); } });
+	    afterpaint(function() { if(active[type] == want) { activatetemplate(type,want,true); } });
 	  } else {
 	    active[type] = want;
 	  }

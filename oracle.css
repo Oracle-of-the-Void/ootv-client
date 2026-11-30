@@ -3757,3 +3757,6 @@ table.liststatssimtable tbody th { min-width: 9em; max-width: 22em; }
 :is(div.listhead, div.listheadxl, div.listheadplain, div.upperhead, div.listheadmiddle) .helpq.similarword { color: inherit; }
 #similarpop { position: absolute; z-index: 100000; max-width: min(420px, calc(100vw - 16px)); box-sizing: border-box; padding: 8px 10px;
   background: var(--panel); color: var(--text); border: solid var(--rule) 1px; box-shadow: var(--panel-shadow); font-size: 13px; }
+
+/* results drawn in pieces (drawlater in oracle.js): rows waiting their turn */
+.drawlater { display: none !important; }
