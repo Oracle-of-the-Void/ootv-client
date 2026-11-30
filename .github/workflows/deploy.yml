@@ -1,12 +1,14 @@
 name: Deploy
 
-# master -> oracleofthevoid.com         (like sync-prod.sh): on push
-# dev    -> preview.oracleofthevoid.com (like sync-test.sh): by hand only, since 2026-11-30. Preview deploys were
-#           most of the Actions minutes (a run per merge to dev). Use ootv-claude/hand-deploy/deploy-client.sh dev,
-#           or run this workflow on the dev branch.
+# master -> oracleofthevoid.com         (like sync-prod.sh)
+# dev    -> preview.oracleofthevoid.com (like sync-test.sh)
+# This repo is public, so its Actions minutes are free: both deploy on push (the private repos' dev deploys are by
+# hand). Preview can also be deployed from the user's machine, ootv-claude/hand-deploy/deploy-client.sh dev, when that
+# is faster; doing both is harmless (the same commit, synced twice).
 on:
   push:
     branches:
+      - dev
       - master
     # a push of nothing but .md files the site doesn't serve starts no run (docs/admin and docs/help are served)
     paths:
@@ -43,7 +45,7 @@ jobs:
       # few seconds' work). The secret is the Discord webhook URL ending in /github (Discord's GitHub-compatible
       # endpoint), so the message looks like a repo webhook's. A failed post never stops the deploy.
       - name: Discord push notice
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref_name == 'master'
         continue-on-error: true
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_PUSH }}
