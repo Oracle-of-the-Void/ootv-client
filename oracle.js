@@ -8228,7 +8228,10 @@ function toggletextversion(el) {
 function searchtextversion(qs) {
   var ids = (qs && searchcache[database]['querydata'][qs]) || [];
   var request = $.extend(true, {}, searchcache[database]['queryrequest'][qs] || $.deparam(qs || ''));
-  pagetextversion('.searchtextversion', bubbleup(ids.map(cache_card_fetch), request), 'search');
+  // the cached cards themselves, not copies (cache_card_fetch): bubbleup copies a card before it changes one, and
+  // pagetextversion only reads. Copying every result again on each redraw was a quarter of the redraw's script time
+  var cards = ids.map(function(cid) { return searchcache[database]['data'][cid] || {}; });
+  pagetextversion('.searchtextversion', bubbleup(cards, request), 'search');
 }
 // a page's one text version button (kind: 'search' results or 'list' view) into the elements matching sel, from
 // its cards as bubbleup returned them: "MRP text" when no card shows a picked printing
@@ -8422,7 +8425,10 @@ $(document).on('click', function(e) {
 	return;
     }
     menutap(e.target);
-    $(e.target).closest('[data-balloon-pos]').trigger('blur'); // a tap leaves :focus behind
+    // a tap leaves :focus behind. After the paint: blur() makes the browser lay the page out first, and a view button's tap
+    // has just shown a whole view (INP: ~115 of "back to results"' 235 ms on a phone at 10x CPU, 2026-11-30)
+    var tapped = $(e.target).closest('[data-balloon-pos]');
+    if(tapped.length) { afterpaint(function() { tapped.trigger('blur'); }); }
 });
 // touch: tooltips are hidden (CSS, hover: none) except after a long-press on the button, for 1.5 s
 var balloonpress = null;
@@ -9252,7 +9258,7 @@ function showview(view) {
     sidebarfit(view);
     $('body').toggleClass('viewsearch', view == 'resultsearch'); // phones: shows the Edit search bar
     $('body').toggleClass('viewlist', view == 'resultlist'); // the list's text version button (menubar, phones above the list)
-    if($('#' + view).is(":visible")) {
+    if(resultviewid() == view) {
 	seturl(viewstate(view.replace(/^result/,'')), true);
 	pagetitle();
 	return;
@@ -9340,7 +9346,7 @@ function pagetitle() {
   var title = 'Oracle of the Void';
   // no game picked: a title as long as index.html's, not the bare site name (Bing Site Scan 2026-11-24: "title too short")
   var start = 'Oracle of the Void: CCG card database and deck builder';
-  var view = $(".ui-layout-center div[id^=result]:visible").attr('id');
+  var view = resultviewid() || undefined;
   if(view == 'resultcard' && pagetitlecard.title && pagetitlecard.cardid == $('#lastcardid').val()) {
     title = game ? pagetitlefit('{name} – {game} card', pagetitlecard.title) : pagetitlecard.title + ' | ' + title;
   } else if(view == 'resultlist' && $('#lastlistid').val()) {
@@ -10428,7 +10434,18 @@ function activatetemplate(type,template) {
 }
 // the result tab on screen: search, card, list, about, ...
 function currentresulttab() {
-  return ($(".ui-layout-center div[id^=result]:visible").attr("id") || '').replace(/^result/,'');
+  return resultviewid().replace(/^result/,'');
+}
+// the id of the result view on screen ('' for none). Read from the views' display, not jQuery's :visible, which measures
+// each one: asked right after a view was shown or redrawn (showview, updateviewbuttons, pagetitle), that laid the whole
+// page out inside the tap, several times over (INP: about a third of a phone's redraw, 2026-11-30)
+function resultviewid() {
+  var views = document.querySelectorAll('.ui-layout-center div[id^=result]');
+  for(var i = 0; i < views.length; i++) {
+    if(views[i].parentElement.closest('div[id^=result]')) { continue; }   // a div inside a view isn't a view
+    if(getComputedStyle(views[i]).display != 'none') { return views[i].id; }
+  }
+  return '';
 }
 // which output the menubar template buttons drive: the search, card or list view on screen, else search
 function viewbuttontype() {
@@ -10661,12 +10678,16 @@ function setlargeview(large) {
   var want = (large && available[family+'-premium'] && available[family+'-premium'].places.includes(type)) ? family+'-premium' : family;
   if((active[type]||'').replace(/-premium$/,'') == family && active[type] != want) {
 	  if(currentresulttab() == type) {
-	    activatetemplate(type,want);
+	    // the button lights now, the redraw waits for the paint, as in viewbutton (INP: 310-380 ms on a phone at 10x CPU
+	    // with 50 results, 2026-11-30). The template is set at once: a second tap, or a search, reads it
+	    active[type] = want;
+	    afterpaint(function() { if(active[type] == want) { activatetemplate(type,want); } });
 	  } else {
 	    active[type] = want;
 	  }
   } else if(type == 'list' && active[type] == 'visual-deck' && currentresulttab() == type) {
-	  activatetemplate(type,'visual-deck'); // the Deck format has no -premium template: renderlist sizes it from largeview
+	  // the Deck format has no -premium template: renderlist sizes it from largeview
+	  afterpaint(function() { if(active[type] == 'visual-deck') { activatetemplate(type,'visual-deck'); } });
   }
   updatesizebuttons();
 }
@@ -11085,6 +11106,7 @@ function tomselectify() {
         if(this.control_input.value) { this.setTextboxValue(''); this.refreshOptions(false); }
       },
       onDropdownOpen: function(dropdown) {   // room to the window's right edge: the dropdown's width rule in oracle.css
+        tomselectwarm(this);
         dropdown.style.setProperty('--tsdropdownmax', (document.documentElement.clientWidth - this.wrapper.getBoundingClientRect().left - 8)+'px');
       }
     });
@@ -11097,6 +11119,17 @@ function tomselectify() {
         if(box) { box.checked = on; }
       });
     });
+  });
+}
+// Tom Select builds its table of accented letters on the first search, on the page's first keystroke in any pulldown
+// (430 ms on a phone at 10x CPU, 2026-11-30: INP). The first pulldown opened runs one search after its paint instead,
+// before anyone has typed; nothing is drawn from it, and the next real search starts fresh
+var tomselectwarmed = false;
+function tomselectwarm(ts) {
+  if(tomselectwarmed) { return; }
+  tomselectwarmed = true;
+  afterpaint(function() {
+    try { ts.search('a'); ts.lastQuery = null; } catch(e) {}
   });
 }
 // before redrawing a select: takes its control away
@@ -11150,6 +11183,7 @@ function tomselectauto(el) {
     onType: function(str) { this.wrapper.classList.toggle('tomselecttyping', !!str); },   // the current pick stays in view until typing starts
     onDropdownClose: function() { this.wrapper.classList.remove('tomselecttyping'); },
     onDropdownOpen: function(dropdown) {   // as wide as its longest option, never past the window's right edge
+      tomselectwarm(this);
       dropdown.style.minWidth = this.wrapper.offsetWidth+'px';
       dropdown.style.maxWidth = (document.documentElement.clientWidth - this.wrapper.getBoundingClientRect().left - 8)+'px';
     }
