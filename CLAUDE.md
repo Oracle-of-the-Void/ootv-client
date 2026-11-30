@@ -195,9 +195,10 @@ or tests. The files in this directory are exactly what gets served.
 - `master` → `oracleofthevoid.com` (CloudFront `E6ECGAAP7LNKR`), on every push to `master` except one of only `.md`
   files outside `docs/admin/` and `docs/help/`. Its first step posts the push to Discord (the old `discord-push`
   workflow), so a push that starts no run posts nothing.
-- `dev` → `preview.oracleofthevoid.com` (CloudFront `E2S43UTDKL45NF`), **by hand only** (since 2026-11-30, to save
-  Actions minutes): `ootv-claude/hand-deploy/deploy-client.sh dev --go`, once per batch of merges, or run the
-  workflow on the `dev` branch. A push to `dev` deploys nothing.
+- `dev` → `preview.oracleofthevoid.com` (CloudFront `E2S43UTDKL45NF`), on every push to `dev` (same `.md` rule; a
+  newer run cancels the one in flight). This repo is public, so the runs cost nothing. When it is faster,
+  `ootv-claude/hand-deploy/deploy-client.sh dev --go` deploys the same commit from this machine, unasked; doing both
+  is fine.
 
 To wait for a prod deploy, watch the run (`gh run list --workflow deploy.yml`), then check `version.json`.
 
@@ -229,7 +230,7 @@ top level gets published, so keep scratch files out of the repo.
 
 1. Do each feature or fix on its own branch, cut from `master` (e.g. `pdf-options`,
    `fix/<thing>`), and push that branch to GitHub.
-2. Merge the branch into `dev`, push `dev` and deploy preview by hand (Deploy, above) to test it.
+2. Merge the branch into `dev` and push `dev` to test it on preview (the push deploys; Deploy, above).
    Several features can sit on `dev` at once. Don't commit features directly on `dev`.
 3. When a feature is ready, open a PR from **its own branch** to `master` (not
    `dev` → `master`), so features ship individually. Merging to `master` deploys prod,
