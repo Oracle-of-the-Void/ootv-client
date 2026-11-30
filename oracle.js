@@ -10888,6 +10888,82 @@ function sendvisit() {
   } catch(e) {}
 }
 
+// ********************** TAP SPEED REPORTS (INP) ************************
+// Real-user Interaction to Next Paint: Google's phone INP fails in the field and lab runs can't say which tap
+// is slow on real phones. When the page is hidden, one sendBeacon to /vitals (ootv-search routes/vitals.js;
+// reading the reports: its CLAUDE.md "Tap speed reports") names the visit's slowest tap: what was tapped (tag,
+// id, classes, data-view/-template/-size, aria-label, the onclick function), its delay / handler / paint split,
+// the view and game, phone or not, the long animation frame's longest script, plus the visit's layout shift.
+// No personal data: no user or visitor id (pid is random per page load), no search text, no URL or hash, no
+// card or list ids (digit runs masked), no page text but a control's own aria-label. Chrome/Edge only (Event
+// Timing interactionId); Safari sends nothing. The observers run after the frame is shown, never inside a tap,
+// and nothing here may throw into the page. Resent only when the worst tap or the shift total changed.
+(function() {
+  try {
+    if(!window.PerformanceObserver || !window.PerformanceEventTiming || !('interactionId' in PerformanceEventTiming.prototype) || !navigator.sendBeacon) return;
+    var worst = null, wframe = null, top = [], idmin = 0, idmax = 0, cls = 0, frames = [], sentsig = '', seq = 0, obs = [];
+    var pid = Math.random().toString(16).slice(2, 10);
+    var short = function(s, n) { return String(s || '').replace(/\d{3,}/g, '#').slice(0, n); };
+    var overlaps = function(f) { return worst && f.startTime < worst.start + worst.dur && f.startTime + f.duration > worst.start; };
+    var frameinfo = function(f) {
+      var s = (f.scripts || []).reduce(function(a, b) { return !a || b.duration > a.duration ? b : a; }, null);
+      return {lf: Math.round(f.duration), sinv: s ? short(/:\/\//.test(s.invoker) ? String(s.invoker).split(/[?#]/)[0] : s.invoker, 60) : '', sfn: s ? short(s.sourceFunctionName, 40) : '',
+              sdur: s ? Math.round(s.duration) : 0, sforced: s ? Math.round(s.forcedStyleAndLayoutDuration || 0) : 0};
+    };
+    var target = function(el) {   // resolved now: the node may be gone by the time the page is hidden
+      var o = {};
+      if(!el || !el.closest) return o;
+      o.tag = el.tagName.toLowerCase(); o.id = short(el.id, 40); o.classes = short([].slice.call(el.classList, 0, 3).join(' '), 60);
+      [['view', 'data-view'], ['tpl', 'data-template'], ['size', 'data-size'], ['aria', 'aria-label']].forEach(function(p) {
+        var a = el.closest('['+p[1]+']'); if(a) o[p[0]] = short(a.getAttribute(p[1]), 40);
+      });
+      var c = el.closest('[onclick]'), m = c && /^\s*(?:return\s+)?([\w$.]+)\s*\(/.exec(c.getAttribute('onclick'));
+      if(m) o.fn = m[1].slice(0, 40);
+      return o;
+    };
+    var onevents = function(list) { try { list.getEntries().forEach(function(e) {
+      var id = e.interactionId;
+      if(!id) return;
+      idmin = idmin ? Math.min(idmin, id) : id; idmax = Math.max(idmax, id);
+      var t = top.filter(function(x) { return x.id == id; })[0];
+      if(t) t.dur = Math.max(t.dur, e.duration); else top.push({id: id, dur: e.duration});
+      top.sort(function(a, b) { return b.dur - a.dur; }); top.length = Math.min(top.length, 10);
+      // the longest entry wins; of one tap's equally long entries, the one that ran handlers (pointerdown, click...)
+      if(worst && (e.duration < worst.dur || (e.duration == worst.dur && !(worst.iid == id && e.processingEnd - e.processingStart > worst.proc)))) return;
+      worst = Object.assign({iid: id, start: e.startTime, dur: e.duration, ev: e.name, at: Math.round(e.startTime), delay: Math.round(e.processingStart - e.startTime),
+        proc: Math.round(e.processingEnd - e.processingStart), pres: Math.round(e.startTime + e.duration - e.processingEnd),
+        tab: short(currentresulttab(), 24), game: short(database, 24)}, target(e.target));
+      wframe = frames.filter(overlaps).sort(function(a, b) { return b.duration - a.duration; })[0] || null;
+    }); } catch(x) {} };
+    var onframes = function(list) { try { list.getEntries().forEach(function(f) {
+      frames.push(f); if(frames.length > 20) frames.shift();
+      if(overlaps(f) && (!wframe || f.duration > wframe.duration)) wframe = f;
+    }); } catch(x) {} };
+    var onshifts = function(list) { try { list.getEntries().forEach(function(s) { if(!s.hadRecentInput) cls += s.value; }); } catch(x) {} };
+    var send = function() { try {
+      obs.forEach(function(o) { o[1](o[0].takeRecords ? {getEntries: o[0].takeRecords.bind(o[0])} : {getEntries: function() { return []; }}); });
+      var n = performance.interactionCount || (idmax ? Math.round((idmax - idmin) / 7) + 1 : 0);
+      var inp = top.length ? top[Math.min(top.length - 1, Math.floor(n / 50))].dur : 0;
+      var sig = (worst ? worst.dur : 0)+'|'+inp+'|'+cls.toFixed(4);
+      if((!worst && cls < 0.0001) || sig == sentsig) return;
+      sentsig = sig;
+      var r = Object.assign({v: 1, seq: ++seq, pid: pid, ver: String(ootvversion).slice(0, 12), phone: narrowscreen(), mem: navigator.deviceMemory,
+        cpu: navigator.hardwareConcurrency, n: n, inp: Math.round(inp), cls: Math.round(cls * 10000) / 10000}, worst || {}, wframe ? frameinfo(wframe) : {});
+      delete r.start; delete r.iid;
+      navigator.sendBeacon(apiuri + '/vitals', JSON.stringify(r));
+    } catch(x) {} };
+    var observe = function(type, fn, opts) {
+      if((PerformanceObserver.supportedEntryTypes || []).indexOf(type) < 0) return;
+      var o = new PerformanceObserver(fn); o.observe(Object.assign({type: type, buffered: true}, opts)); obs.push([o, fn]);
+    };
+    observe('event', onevents, {durationThreshold: 40});
+    observe('long-animation-frame', onframes);
+    observe('layout-shift', onshifts);
+    document.addEventListener('visibilitychange', function() { if(document.visibilityState == 'hidden') send(); });
+    window.addEventListener('pagehide', send);
+  } catch(e) {}
+})();
+
 $(document).ready(function(){
   if(isloginpopup()) {
     finishloginpopup();
