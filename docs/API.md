@@ -12,6 +12,7 @@
 * [/publiclist (GET)](#publiclist)             -> Read a public or unlisted deck/list without logging in
 * [/publiclists (GET)](#publiclists)           -> Search every public deck/list (the Public lists view)
 * [/trade (GET)](#trade)                       -> Trade matching over lists open to trade (the Trades view)
+* [/vitals (POST)](#vitals)                    -> Real-user tap speed (INP) and layout shift reports
 
 ### Needing Authentication
 
@@ -940,6 +941,32 @@ Inputs (query string):
 Writes one `oracle-all-visits` row per vid per day (`vid` + `day`; `time`, `env` (`dev` or `prod`),
 `game`, `loggedin`, `userAgent`). A repeat for the same day is a no-op. No IP is stored.
 Always returns 204 with no body, even when the write fails.
+
+## /vitals
+
+Real-user tap speed (Interaction to Next Paint) and layout shift. The "TAP SPEED REPORTS" block in `oracle.js` sends one
+`navigator.sendBeacon` when the page is hidden (`visibilitychange`, `pagehide`), again only if the worst tap or the shift
+total changed since. Sent where Event Timing has `interactionId` (Chrome, Edge, recent Safari), also locally (`ver` `dev`).
+No authorizer; no personal data (no user or visitor id, search text, URL, card or list ids).
+
+Handled by lambda: ootv-search/routes/vitals.js (reading the reports: ootv-search `CLAUDE.md`, "Tap speed reports")
+
+Input: a `text/plain` body holding a JSON object (no preflight), at most 2 KB:
+* v, seq, pid: payload version, this page load's report number, a random id per page load
+* ver, game, tab, phone, mem, cpu: deploy commit, `database`, `currentresulttab()` at the tap, `narrowscreen()`,
+  `navigator.deviceMemory`, `navigator.hardwareConcurrency`
+* n, inp: interactions, INP estimate (the worst, or the 98th percentile from 50 interactions)
+* dur, delay, proc, pres, ev, at: the worst tap's duration and its input delay / handler / presentation split (ms), event type,
+  ms since load
+* tag, id, classes, view, tpl, size, aria, fn: what was tapped, the nearest `data-view` / `data-template` / `data-size` /
+  `aria-label`, and the function at the start of the nearest inline `onclick`
+* lf, sinv, sfn, sdur, sforced: the long animation frame over the tap, its longest script's invoker, function, duration and
+  forced style/layout
+* cls: the visit's layout shift total (without recent input)
+
+Unknown fields are dropped, numbers clamped, strings cut and stripped, digit runs masked. Writes one CloudWatch log line
+`{"type":"vitals",...}`; no table. Returns 204 (no body), 413 over 2 KB, 400 for anything that isn't a JSON object with
+`dur` or `cls`.
 
 ## /artist
 
