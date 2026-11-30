@@ -4343,35 +4343,43 @@ function dosearch(from=0,forcedata=false,skipload=false) {
   if(searchcache[database]['querydata'][qs] !== undefined && searchcache[database]['querydata'][qs].length > from) {
 	  console.log("pulling "+qs+" from local cache");
 	  showsearch();
+	  // a view button's redraw (activatetemplate) from the top of the page: drawn in pieces (searchdrawpieces), the first
+	  // screenful in this task, the rest after the paints that follow (INP). The card view keeps its card when it came from
+	  // this search: it's not a new search (defaultcard was a ~40-90 ms task after every view button's redraw). Everyone
+	  // else gets the results drawn before dosearch returns, as ever
+	  if(searchdrawsplit && from == 0 && drawlaterok()) {
+	    var cardshown = $('#lastcardid').val() && $('#lastcardid').data('qs') == qs;
+	    searchdrawpieces(qs, datarequest, searchcache[database]['querydata'][qs].slice(), function() {
+	      dosearchpostcallback(qs, true);
+	      if(!cardshown) {
+	        defaultcard(qs);
+	      }
+	      if(datarequest.artphoto && typeof artphotoresults === 'function') {
+	        artphotoresults(datarequest.artphoto, null);
+	      }
+	      if(datarequest.family) {
+	        familytreepanel(qs, null);
+	      }
+	    });
+	    return false;
+	  }
 	  var data = [];
 	  searchcache[database]['querydata'][qs].forEach(function(cid) {
 	    data.push(cache_card_fetch(cid));
 	  });
-	  var html = rendercards(data,datarequest,qs);
-	  var draw = function() {
-	    var pieces = drawlaterok();
-	    $("#resultsearch").html(html);
-	    if(pieces) { drawlater($("#resultsearch")[0]); }
-	    dosearchpostcallback(qs);
-	    if(from == 0) {
-	      defaultcard(qs);
-	    }
-	    updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
-	    if(from == 0 && datarequest.artphoto && typeof artphotoresults === 'function') {
-	      artphotoresults(datarequest.artphoto, null);
-	    }
-	    if(from == 0 && datarequest.family) {
-	      familytreepanel(qs, null);
-	    }
-	  };
-	  // a view button's redraw (activatetemplate) from the top of the page: the html is built in this task and put in the
-	  // page after the next frame, so a tap made meanwhile is answered between the two (INP). Not if another search or redraw
-	  // started in between: that one draws. Everyone else gets the results drawn before dosearch returns, as ever
-	  var drawing = ++searchdrawcount;
-	  if(searchdrawsplit && from == 0 && drawlaterok()) {
-	    afterpaint(function() { if(searchdrawcount == drawing) { draw(); } });   // a frame between: a bare timeout ran before the waiting tap
-	  } else {
-	    draw();
+	  var pieces = drawlaterok();
+	  $("#resultsearch").html(rendercards(data,datarequest,qs));
+	  if(pieces) { drawlater($("#resultsearch")[0]); }
+	  dosearchpostcallback(qs);
+	  if(from == 0) {
+	    defaultcard(qs);
+	  }
+	  updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
+	  if(from == 0 && datarequest.artphoto && typeof artphotoresults === 'function') {
+	    artphotoresults(datarequest.artphoto, null);
+	  }
+	  if(from == 0 && datarequest.family) {
+	    familytreepanel(qs, null);
 	  }
   } else {
 	  if(from<1){
@@ -4402,6 +4410,26 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 		    searchcache[database]['querytotal'][qs] = typeof raw.hits.total === 'object' ? raw.hits.total.value : raw.hits.total;
 		    if(dataret.length>0) {
 		      dataret = dataret.map(preparecard);
+		      if(from == 0 && drawlaterok()) {
+			      // a new search's answer at the top of the page: drawn in pieces, the first screenful now, the rest after the
+			      // paints that follow (searchdrawpieces; one ~150 ms task at 10x CPU before, INP). Nothing after dosearch can
+			      // wait for this answer, so nothing waits for its rows either
+			      searchcache[database]['querydata'][qs] = dataret.map(function(dataitem) {
+				      cache_card(dataitem);
+				      return dataitem.cardid;
+			      });
+			      searchdrawpieces(qs, datarequest, searchcache[database]['querydata'][qs].slice(), function() {
+				      if(datarequest.artphoto && typeof artphotoresults === 'function') {
+					      artphotoresults(datarequest.artphoto, raw.artphoto);    // the photo and its matched outline above the results
+				      }
+				      if(datarequest.family) {
+					      familytreepanel(qs, raw.family);    // the family as a tree above the results
+				      }
+				      dosearchpostcallback(qs, true);
+				      defaultcard(qs);
+			      });
+			      return;
+		      }
 		      var html = rendercards(dataret,datarequest,qs);
 		      if(from > 0) {
 			      $(".moreloading").remove();
@@ -8405,20 +8433,78 @@ function searchpageable(qs) {
 }
 
 // sets up "MORE" and numresultsearchs...   both cached and non-cached searches use it
-function dosearchpostcallback(qs) {
+// rowslater: the rows are still being drawn (searchdrawpieces), which adds the "more" link after the last of them
+function dosearchpostcallback(qs, rowslater=false) {
     searchtextversion(qs);
     searchaddall(qs);
     searchdeckcounts(qs);
     if(!$('.error').length) {
-	if(searchcache[database]['querydata'][qs].length < searchpageable(qs)) {
-	    $("#resultsearch").append('<a href="" onclick="scrollforceload(); return false;">'+searcherror['more']+'</a>');
-	} else if(searchcache[database]['querytotal'][qs] > searchwindow) {
-	    $("#resultsearch").append(searcherror['window']);
+	if(!rowslater) {
+	    searchmorelink(qs);
 	}
 	//	if(!$('.numresults').length) {
 	$(".numresults").html(searcherror['numresults'].replace('XXX',searchcache[database]['querytotal'][qs]));
 	//	}
     }
+}
+// the "more" link (or the note that the API stops there) after the last row; before: html that goes in with it
+function searchmorelink(qs, before='') {
+    if(searchcache[database]['querydata'][qs].length < searchpageable(qs)) {
+	$("#resultsearch").append(before+'<a href="" onclick="scrollforceload(); return false;">'+searcherror['more']+'</a>');
+    } else if(searchcache[database]['querytotal'][qs] > searchwindow) {
+	$("#resultsearch").append(before+searcherror['window']);
+    } else if(before) {
+	$("#resultsearch").append(before);
+    }
+}
+// A search's results drawn a few cards a task (INP, 2026-11-30: rendering the Detail template for 50 cards was one
+// 90-145 ms task on a phone at 10x CPU, and a tap made during it waited for all of it). The first cards' html is rendered
+// and put in the page, everything they need done, until they fill the screen and half again, so the first paint is as
+// it always was; the rest are rendered and added 8 per task (SEARCHPIECE) after each paint that follows. No row is hidden or
+// moved: what comes later lands below the screen. The templates render each card on its own (nothing in a search
+// template looks at the card before or after it: the #index in them counts printings or active lists), so the pieces
+// add up to exactly one render of all the cards (checked for every live game's search, visual, visual-premium and list
+// templates, 2026-11-30); a template that compares a card with its neighbours can't be drawn this way.
+// ids: the cards to draw, in order; first(): what goes with the first rows (the count, text version, defaultcard, ...).
+// Only for paths where nothing waits for the rows (a fresh answer, a view button's redraw: see dosearch). Gives way to
+// any later dosearch and to a game switch; the "more" link goes in after the last row.
+var SEARCHPIECE = 8;
+var searchpiecelater = afterpaint;   // when the next piece goes in (a test can swap it: requestIdleCallback measured no better, 2026-11-30)
+function searchdrawpieces(qs, datarequest, ids, first) {
+    var game = database, drawing = searchdrawcount, area = $('#resultsearch')[0], at = 0, firstdone = false, carry = '';
+    var piece = function(n) {
+	var html = carry + rendercards(ids.slice(at, at + n).map(cache_card_fetch), datarequest, qs);
+	// the white space a piece ends with goes in with the next one (or the "more" link): Chrome counted the last white
+	// space of a Visual grid as a layout shift each time something was added after it (0.013-0.019 a piece, desktop)
+	carry = html.match(/\s*$/)[0];
+	html = html.slice(0, html.length - carry.length);
+	var start = at ? area.children.length : 0;
+	if(at) { $(area).append(html); } else { $(area).html(html); }
+	at += n;
+	var rows = '#resultsearch > :nth-child(n+'+(start+1)+')';   // this piece's rows
+	updates[database](rows); resultimagesreserve(rows);
+	if(firstdone) { searchdeckcounts(qs, rows); }   // first() does the first rows'
+    };
+    var rest = function() {
+	if(at < ids.length) {
+	    searchpiecelater(function() {
+		if(searchdrawcount != drawing || database != game) { return; }   // a later search or redraw draws instead
+		piece(SEARCHPIECE);
+		rest();
+	    });
+	} else if(!$('.error').length) {
+	    searchmorelink(qs, carry);
+	} else {
+	    $(area).append(carry);
+	}
+    };
+    // enough for the screen and half again, measured as they go in: 4 cards, then 8, 16, ... (a phone's Detail view needs
+    // 4, its picture grid 12, Simple List and a wide window's picture grid more); a hidden view, no more
+    var n = 4;
+    do { piece(n); n *= 2; } while(at < ids.length && area.getClientRects().length && area.getBoundingClientRect().bottom < window.innerHeight * 1.5);
+    first();
+    firstdone = true;
+    rest();
 }
 
 // a new search puts its first result in the card view, as if it had been clicked (without leaving the search view)
@@ -14342,7 +14428,8 @@ function searchdecklegality(qs) {
   var picked = [].concat(request['field_legality'] || []).filter(function(v) { return v; });
   return (picked.length == 1 && !request['field_banned']) ? String(picked[0]) : '';
 }
-function searchdeckcounts(qs) {
+// rows: a selector for the rows to do (searchdrawpieces adds rows a piece at a time), else every row
+function searchdeckcounts(qs, rows=null) {
   var game = database;
   if(templates[game]['active']['search'] != 'search') {
     return;
@@ -14350,14 +14437,14 @@ function searchdeckcounts(qs) {
   var legality = searchdecklegality(qs);
   var key = game+'|'+legality;
   publiccountsshown = key;
-  var fill = function() {
+  var fill = function(rows) {
     var answer = publicgamecounts[key];
     if(database != game || publiccountsshown != key || !answer || templates[game]['active']['search'] != 'search') {
       return;
     }
     var counts = answer.counts || {};
     var format = answer.format || '';   // the API's name for the legality's decks: Hidden Emperor (Jade) is Jade
-    $('#resultsearch .listitem').each(function() {
+    (rows ? $(rows).filter('.listitem') : $('#resultsearch .listitem')).each(function() {
       var head = $(this).find('.listhead').first();
       var cardid = parseInt($(this).find('.deckswipe').first().data('card'));
       var n = counts[cardid] || 0;
@@ -14370,7 +14457,7 @@ function searchdeckcounts(qs) {
     });
   };
   if(key in publicgamecounts) {
-    fill();   // still loading (null): the answer fills every row on screen then
+    fill(rows);   // still loading (null): the answer fills every row on screen then
     return;
   }
   publicgamecounts[key] = null;
