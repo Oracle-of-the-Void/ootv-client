@@ -192,11 +192,14 @@ or tests. The files in this directory are exactly what gets served.
 ## Deploy
 
 `.github/workflows/deploy.yml` runs `aws s3 sync --delete` of the repo root:
-- `dev` → `preview.oracleofthevoid.com` (CloudFront `E2S43UTDKL45NF`)
-- `master` → `oracleofthevoid.com` (CloudFront `E6ECGAAP7LNKR`)
+- `master` → `oracleofthevoid.com` (CloudFront `E6ECGAAP7LNKR`), on every push to `master` except one of only `.md`
+  files outside `docs/admin/` and `docs/help/`. Its first step posts the push to Discord (the old `discord-push`
+  workflow), so a push that starts no run posts nothing.
+- `dev` → `preview.oracleofthevoid.com` (CloudFront `E2S43UTDKL45NF`), **by hand only** (since 2026-11-30, to save
+  Actions minutes): `ootv-claude/hand-deploy/deploy-client.sh dev --go`, once per batch of merges, or run the
+  workflow on the `dev` branch. A push to `dev` deploys nothing.
 
-A push to `master` also runs `discord-push`, which finishes first: to wait for a deploy, watch the run named `Deploy`
-(`gh run list --workflow deploy.yml`), then check `version.json`.
+To wait for a prod deploy, watch the run (`gh run list --workflow deploy.yml`), then check `version.json`.
 
 Browsers pick up a deploy without a hard reload. `.github/stamp-version.sh` stamps the
 checkout with the commit: local `.js`/`.css` refs in the top-level `*.html` get `?v=<sha>`,
@@ -226,8 +229,8 @@ top level gets published, so keep scratch files out of the repo.
 
 1. Do each feature or fix on its own branch, cut from `master` (e.g. `pdf-options`,
    `fix/<thing>`), and push that branch to GitHub.
-2. Merge the branch into `dev` and push `dev` to test it on preview. Several features
-   can sit on `dev` at once. Don't commit features directly on `dev`.
+2. Merge the branch into `dev`, push `dev` and deploy preview by hand (Deploy, above) to test it.
+   Several features can sit on `dev` at once. Don't commit features directly on `dev`.
 3. When a feature is ready, open a PR from **its own branch** to `master` (not
    `dev` → `master`), so features ship individually. Merging to `master` deploys prod,
    so ask the user first.
