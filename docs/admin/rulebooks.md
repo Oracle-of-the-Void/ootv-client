@@ -85,7 +85,7 @@ Clicking a book opens it in the page viewer:
 ## Trait links
 
 In Card Details, traits with rules (Cavalry, Kharmic, Shugenja, ...) lead to where the rulebooks
-define them. A trait in the **Keywords** gets a book (📖) after it, and the first time the **Text**
+define them. A trait in the **Keywords** gets a book icon after it, and the first time the **Text**
 names a trait it gets a dotted underline. Hovering either one (or the keyword) shows the rule's text
 from each of the trait's books (a long rule is whole only for the printing's own book, and cut to a few
 sentences for the others, so the popup fits the screen; the click and the long-press show them all whole); clicking the book or the underlined word opens the book at the
