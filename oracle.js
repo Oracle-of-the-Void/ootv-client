@@ -11066,7 +11066,7 @@ function sendvisit() {
 // the view and game, phone or not, the long animation frame's longest script, plus the visit's layout shift.
 // No personal data: no user or visitor id (pid is random per page load), no search text, no URL or hash, no
 // card or list ids (digit runs masked), no page text but a control's own aria-label. Chrome/Edge only (Event
-// Timing interactionId); Safari sends nothing. The observers run after the frame is shown, never inside a tap,
+// Timing interactionId); browsers without it send nothing (current Safari has it and reports, without the script fields). The observers run after the frame is shown, never inside a tap,
 // and nothing here may throw into the page. Resent only when the worst tap or the shift total changed.
 (function() {
   try {
