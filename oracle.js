@@ -13622,7 +13622,7 @@ function traitsmark(scope,cardid,legal) {
     area.find('dd.cardkeywords a').each(function() {
       var trait = traitname(data, $(this).html());
       if(trait) {
-        $(this).attr('data-trait', trait).after(' <span class="traitbook" data-trait="'+trait+'" title="">&#128214;</span>');
+        $(this).attr('data-trait', trait).after(' <span class="traitbook" data-trait="'+trait+'" title=""><svg class="feather"><use xlink:href="res/feather-sprite.svg#book-open"></svg></span>');
       }
     });
     // textskip: traits the text mostly names as something else (Honor: gaining and losing Honor), keywords only
@@ -13687,7 +13687,7 @@ function traitpopshow(el,touch) {
     return '<div class="traitpopbook"><b>'+traitbooktitle(data.books[b.id])+'</b> <span class="traitwhy">'+traitwhy(b.why)+
       '</span><div>'+traitesc(touch || b.id == whole ? data.traits[trait][b.id].text : traitshort(data.traits[trait][b.id].text))+'</div>'+open+'</div>';
   }).join('')+(touch ? '<span class="button gray traitpopclose" onclick="$(\'#traitpop\').hide();">Close</span>' :
-    '<div class="traitpopfoot">'+($(el).is('a') ? 'Click &#128214; to open the rulebook' : books.length > 1 ? 'Click to choose a book' : 'Click to open the page')+'</div>'));
+    '<div class="traitpopfoot">'+($(el).is('a') ? 'Click <svg class="feather"><use xlink:href="res/feather-sprite.svg#book-open"></svg> to open the rulebook' : books.length > 1 ? 'Click to choose a book' : 'Click to open the page')+'</div>'));
   var w = Math.min(420, window.innerWidth - 16);
   if(touch) {   // centred on the screen, scrolling inside, so Close is always in reach
     pop.css({width: w, left: (window.innerWidth - w) / 2, top: '6vh', bottom: 'auto'}).show().scrollTop(0);
