@@ -405,6 +405,9 @@ dt .rulingsfoldbtn { display: inline-block; width: 1em; margin-left: -1em; text-
 #modal.rulingmodal iframe.rulingview { width: 100%; height: 75vh; border: 0; }
 /* trait links (traitsmark): a book after a keyword, a dotted line under a trait named in the text, the rule on hover */
 #resultcard .traitbook { cursor: pointer; font-size: 85%; }
+/* the book is the feather book-open icon, not the book emoji: the emoji made a card's first layout load the colour emoji
+   font (450-650 ms on a phone at 10x CPU, inside a tap when the card wasn't warmed: INP and a late layout shift) */
+#resultcard .traitbook svg.feather, #traitpop .traitpopfoot svg.feather { width: 1.05em; height: 1.05em; vertical-align: -0.15em; }
 #resultcard .traitword { cursor: pointer; border-bottom: dotted var(--rule) 1px; }
 #traitpop { display: none; position: fixed; z-index: 100000; box-sizing: border-box; background: var(--panel); color: var(--text); border: solid var(--rule) 1px;
   border-radius: 4px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.25); font-size: 90%; pointer-events: none; }
