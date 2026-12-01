@@ -4228,15 +4228,11 @@ function renderlist(list,switchview=true,listoutput=null) {
 	snmsetload(function() { renderlist(list,switchview,listoutput); });
 	return;
     }
+    // only which cards still need fetching: refreshlist reads (copies) the cached cards itself
     var needfetched = [];
-    var listids = [];
-    var listdata = [];
     list.list.forEach(function(card) {
-	listids.push(card.cardid);
 	if(card.cardid>0 && !cache_card_is(card.cardid)) {
 	    needfetched.push(card.cardid);
-	} else {
-	    listdata.push(cache_card_fetch(card.cardid));
 	}
     });
     if(needfetched.length > 0) {
@@ -4343,35 +4339,43 @@ function dosearch(from=0,forcedata=false,skipload=false) {
   if(searchcache[database]['querydata'][qs] !== undefined && searchcache[database]['querydata'][qs].length > from) {
 	  console.log("pulling "+qs+" from local cache");
 	  showsearch();
+	  // a view button's redraw (activatetemplate) from the top of the page: drawn in pieces (searchdrawpieces), the first
+	  // screenful after the next paint (this task has the menubar's and url's work), the rest after the paints after (INP). The card view keeps its card when it came from
+	  // this search: it's not a new search (defaultcard was a ~40-90 ms task after every view button's redraw). Everyone
+	  // else gets the results drawn before dosearch returns, as ever
+	  if(searchdrawsplit && from == 0 && drawlaterok()) {
+	    var cardshown = $('#lastcardid').val() && $('#lastcardid').data('qs') == qs;
+	    searchdrawpieces(qs, datarequest, searchcache[database]['querydata'][qs].slice(), function() {
+	      dosearchpostcallback(qs, true);
+	      if(!cardshown) {
+	        defaultcard(qs);
+	      }
+	      if(datarequest.artphoto && typeof artphotoresults === 'function') {
+	        artphotoresults(datarequest.artphoto, null);
+	      }
+	      if(datarequest.family) {
+	        familytreepanel(qs, null);
+	      }
+	    }, true);
+	    return false;
+	  }
 	  var data = [];
 	  searchcache[database]['querydata'][qs].forEach(function(cid) {
 	    data.push(cache_card_fetch(cid));
 	  });
-	  var html = rendercards(data,datarequest,qs);
-	  var draw = function() {
-	    var pieces = drawlaterok();
-	    $("#resultsearch").html(html);
-	    if(pieces) { drawlater($("#resultsearch")[0]); }
-	    dosearchpostcallback(qs);
-	    if(from == 0) {
-	      defaultcard(qs);
-	    }
-	    updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
-	    if(from == 0 && datarequest.artphoto && typeof artphotoresults === 'function') {
-	      artphotoresults(datarequest.artphoto, null);
-	    }
-	    if(from == 0 && datarequest.family) {
-	      familytreepanel(qs, null);
-	    }
-	  };
-	  // a view button's redraw (activatetemplate) from the top of the page: the html is built in this task and put in the
-	  // page after the next frame, so a tap made meanwhile is answered between the two (INP). Not if another search or redraw
-	  // started in between: that one draws. Everyone else gets the results drawn before dosearch returns, as ever
-	  var drawing = ++searchdrawcount;
-	  if(searchdrawsplit && from == 0 && drawlaterok()) {
-	    afterpaint(function() { if(searchdrawcount == drawing) { draw(); } });   // a frame between: a bare timeout ran before the waiting tap
-	  } else {
-	    draw();
+	  var pieces = drawlaterok();
+	  $("#resultsearch").html(rendercards(data,datarequest,qs));
+	  if(pieces) { drawlater($("#resultsearch")[0]); }
+	  dosearchpostcallback(qs);
+	  if(from == 0) {
+	    defaultcard(qs);
+	  }
+	  updates[database]('#resultsearch'); resultimagesreserve('#resultsearch');
+	  if(from == 0 && datarequest.artphoto && typeof artphotoresults === 'function') {
+	    artphotoresults(datarequest.artphoto, null);
+	  }
+	  if(from == 0 && datarequest.family) {
+	    familytreepanel(qs, null);
 	  }
   } else {
 	  if(from<1){
@@ -4402,6 +4406,26 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 		    searchcache[database]['querytotal'][qs] = typeof raw.hits.total === 'object' ? raw.hits.total.value : raw.hits.total;
 		    if(dataret.length>0) {
 		      dataret = dataret.map(preparecard);
+		      if(from == 0 && drawlaterok()) {
+			      // a new search's answer at the top of the page: drawn in pieces, the first screenful now, the rest after the
+			      // paints that follow (searchdrawpieces; one ~150 ms task at 10x CPU before, INP). Nothing after dosearch can
+			      // wait for this answer, so nothing waits for its rows either
+			      searchcache[database]['querydata'][qs] = dataret.map(function(dataitem) {
+				      cache_card(dataitem);
+				      return dataitem.cardid;
+			      });
+			      searchdrawpieces(qs, datarequest, searchcache[database]['querydata'][qs].slice(), function() {
+				      if(datarequest.artphoto && typeof artphotoresults === 'function') {
+					      artphotoresults(datarequest.artphoto, raw.artphoto);    // the photo and its matched outline above the results
+				      }
+				      if(datarequest.family) {
+					      familytreepanel(qs, raw.family);    // the family as a tree above the results
+				      }
+				      dosearchpostcallback(qs, true);
+				      defaultcard(qs);
+			      });
+			      return;
+		      }
 		      var html = rendercards(dataret,datarequest,qs);
 		      if(from > 0) {
 			      $(".moreloading").remove();
@@ -4461,6 +4485,17 @@ function docardid(id,prid=null,qs=null,pop=false,switchview=true) {
     }
     docard(searchcache[database]['data'][id] || {},prid,qs,pop,switchview);   // docard copies it
 }
+// The list view drawn in pieces (drawlater, as search results are): only when the list is opened or its view is
+// switched (dolist), from the top of the page, and not in the views that measure or size from all their rows: the Deck
+// view (deckviewflow/deckviewfit float and stack the decks) and the Table (an auto-width table: columns would widen as
+// rows arrived). Edits, saves and refetches (renderlist(..., false) straight to refreshlist) draw every row at once, so a
+// list being edited never has rows waiting. The rows are div.listlayoutcards' children in the other views.
+var listnopieces = ['visual-deck', 'table'];
+var listpiecerows = {'search': 4, 'visual-premium': 4}; // rows a frame where they're tall (Detailed text, Visual Large pictures); else 12
+var listdrawpieces = false; // true while dolist draws
+var listdrawsplit = false;  // true while a view or size button's activatetemplate draws the list
+var listdrawcount = 0;      // counts list draws: a split draw gives way to a later one
+var listdrawshow = null;    // dolist's showlist, run as the list is put in the page
 function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
     console.log(["rendering list: "+sort,listid,listoutput]);
     if(listid && !listoutput && liststale(listid)) {
@@ -4559,25 +4594,47 @@ function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
 	    listfileout(data, (textparts.find(checkfilename)?textparts.find(checkfilename).replace("filename:",''):"decklist")+".txt");
 	} else {
 	    var stats = liststats(listdata,listid); // before the header, which shows its deck check (listcheckhtml)
-	    $("#resultlist").html(listheader(listid)+listlayout(stats, listmissing(listid,missing)+html))
-		.toggleClass('versionmenuon', !!listeditable(listid) && gestureon('versionmenutouch'));
-	    renderlisteditarea(); // the bar's counts, from this draw
-	    listnotesfit();
-	    liststatslegal();
-	    liststatscutoff();
-	    liststatspinbutton();
-	    listtableheads(listtmpl);
-	    listtablestripe();
-	    // symbols (:g2:, :gstar:, ...) as the search and card views have them; before the handlers below,
-	    // since it rewrites the .listbody html
-	    updates[database]('#resultlist');
-	    deckviewflow();
-	    resultimagesreserve('#resultlist');
-	    listcountready('#resultlist');
-	    liststatskwmark(); // after the symbols, deck flow and counts, which rebuild the cards' html
-	    pagetitle();
-	    if(listid) {
-		listcardorder[listid] = listcardsdrawn();
+	    var page = listheader(listid)+listlayout(stats, listmissing(listid,missing)+html);
+	    var view = templates[database]['active']['list'];
+	    var pieces = listdrawpieces && listnopieces.indexOf(view) < 0;
+	    var drawing = ++listdrawcount;
+	    var show = listdrawshow;
+	    // opening a list from another view: drawn after the next frame too, so a tap then waits on half the work
+	    var opening = !!show && document.getElementById('resultlist').style.display == 'none';
+	    var draw = function() {
+		if(listdrawcount != drawing) { return; }   // a later draw took over
+		if(show) { show(); }
+		var later = pieces && drawlaterok();
+		$("#resultlist").html(page)
+		    .toggleClass('versionmenuon', !!listeditable(listid) && gestureon('versionmenutouch'));
+		if(later) { drawlater($('#resultlist div.listlayoutcards')[0], listpiecerows[view]); }
+		renderlisteditarea(); // the bar's counts, from this draw
+		listnotesfit();
+		liststatslegal();
+		liststatscutoff();
+		liststatspinbutton();
+		listtableheads(listtmpl);
+		listtablestripe();
+		// symbols (:g2:, :gstar:, ...) as the search and card views have them; before the handlers below,
+		// since it rewrites the .listbody html
+		updates[database]('#resultlist');
+		deckviewflow();
+		resultimagesreserve('#resultlist');
+		listcountready('#resultlist');
+		liststatskwmark(); // after the symbols, deck flow and counts, which rebuild the cards' html
+		afterpaint(pagetitle);   // reads which view shows (style): straight after the draw it laid the list out inside the task
+		if(listid) {
+		    listcardorder[listid] = listcardsdrawn();
+		}
+	    };
+	    // a view or size button's redraw (activatetemplate), or a list opened from another view, from the top of the page:
+	    // built in this task, put in the page after the next frame, so a tap made meanwhile is answered between the two
+	    // (INP), as dosearch does. Not if another draw of the list started in between (an edit, a second button, another
+	    // list): that one draws
+	    if((listdrawsplit || opening) && drawlaterok()) {
+		afterpaint(draw);
+	    } else {
+		draw();
 	    }
 	}
     }
@@ -4707,7 +4764,9 @@ if(window.ResizeObserver) {
 function liststrongholdmon(listid) {
     var list = cache_thing("list",listid);
     var items = (list && list.list.Items[0].list) || [];
-    var clan = liststrongholdclan(items.map(function(i) { return cache_card_fetch(i.cardid); }));
+    // the cached cards themselves, read only: cache_card_fetch's copy of every card was ~15 ms of a phone's list draw at 10x CPU
+    var cards = searchcache[database]['data'];
+    var clan = liststrongholdclan(items.map(function(i) { return cards[i.cardid]; }));
     return clan ? clanmon(clan) : '';
 }
 // the clan (plain text) of the first Stronghold among cards whose clan has a mon, or ''
@@ -5981,8 +6040,18 @@ function dolist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
     if(listid && !listoutput && liststale(listid)) {
 	return;
     }
-    refreshlist(listdata,listlist,sort,listid,listoutput);
-    showlist(); // the url (showview)
+    // a list opened from another view: shown first, so the draw measures it on screen (drawlater's first screenful,
+    // the notes' fit, the Deck view's room), not a hidden view. Same task, so no frame shows the old list
+    // (refreshlist runs listdrawshow first thing in its draw: a draw put off a frame shows the view when it draws)
+    // (listinfo passes listoutput "null" or "null,noheaders" for a plain draw: only text, Sun and Moon and PDF are exports)
+    var exporting = !!listoutput && !String(listoutput).startsWith('null');
+    var shown = !exporting && getactivetemplate('list') !== undefined;
+    listdrawpieces = true;
+    listdrawshow = shown ? showlist : null; // the url (showview)
+    try { refreshlist(listdata,listlist,sort,listid,listoutput); } finally { listdrawpieces = false; listdrawshow = null; }
+    if(!shown) {
+	showlist();
+    }
 }
 
 //**********************************************************  Settings page ****************
@@ -8405,20 +8474,101 @@ function searchpageable(qs) {
 }
 
 // sets up "MORE" and numresultsearchs...   both cached and non-cached searches use it
-function dosearchpostcallback(qs) {
+// rowslater: the rows are still being drawn (searchdrawpieces), which adds the "more" link after the last of them
+function dosearchpostcallback(qs, rowslater=false) {
     searchtextversion(qs);
     searchaddall(qs);
     searchdeckcounts(qs);
     if(!$('.error').length) {
-	if(searchcache[database]['querydata'][qs].length < searchpageable(qs)) {
-	    $("#resultsearch").append('<a href="" onclick="scrollforceload(); return false;">'+searcherror['more']+'</a>');
-	} else if(searchcache[database]['querytotal'][qs] > searchwindow) {
-	    $("#resultsearch").append(searcherror['window']);
+	if(!rowslater) {
+	    searchmorelink(qs);
 	}
 	//	if(!$('.numresults').length) {
 	$(".numresults").html(searcherror['numresults'].replace('XXX',searchcache[database]['querytotal'][qs]));
 	//	}
     }
+}
+// the "more" link (or the note that the API stops there) after the last row; before: html that goes in with it
+function searchmorelink(qs, before='') {
+    if(searchcache[database]['querydata'][qs].length < searchpageable(qs)) {
+	$("#resultsearch").append(before+'<a href="" onclick="scrollforceload(); return false;">'+searcherror['more']+'</a>');
+    } else if(searchcache[database]['querytotal'][qs] > searchwindow) {
+	$("#resultsearch").append(before+searcherror['window']);
+    } else if(before) {
+	$("#resultsearch").append(before);
+    }
+}
+// A search's results drawn a few cards a task (INP, 2026-11-30: rendering the Detail template for 50 cards was one
+// 90-145 ms task on a phone at 10x CPU, and a tap made during it waited for all of it). The first cards' html is rendered
+// and put in the page, everything they need done, until they fill the screen and half again, so the first paint is as
+// it always was; the rest are rendered and added 8 per task (SEARCHPIECE) after each paint that follows. No row is hidden or
+// moved: what comes later lands below the screen. The templates render each card on its own (nothing in a search
+// template looks at the card before or after it: the #index in them counts printings or active lists), so the pieces
+// add up to exactly one render of all the cards (checked for every live game's search, visual, visual-premium and list
+// templates, 2026-11-30); a template that compares a card with its neighbours can't be drawn this way.
+// ids: the cards to draw, in order; first(): what goes with the first rows (the count, text version, defaultcard, ...);
+// wait: start after the next paint too.
+// Only for paths where nothing waits for the rows (a fresh answer, a view button's redraw: see dosearch). Gives way to
+// any later dosearch and to a game switch; the "more" link goes in after the last row.
+var SEARCHPIECE = 8;
+// the next piece goes in 20 ms after the paint: a tap's touchend and then its click reach the page one after the other
+// (the browser waits for the touchend's listeners before it makes the click), and with the pieces straight after each
+// paint the click waited behind several of them: a card tapped 150-400 ms after the Detailed button, delay ~220 ms at
+// 10x CPU with no gap, ~110 with 20 ms, ~100 with 50 (requestIdleCallback: no better than none). A test can swap it
+var searchpiecelater = function(fn) { afterpaint(function() { setTimeout(fn, 20); }); };
+function searchdrawpieces(qs, datarequest, ids, first, wait=false) {
+    var game = database, drawing = searchdrawcount, area = $('#resultsearch')[0], at = 0, firstdone = false, carry = '';
+    var stale = function() { return searchdrawcount != drawing || database != game; };   // a later search or redraw draws instead
+    var piece = function(n) {
+	var html = carry + rendercards(ids.slice(at, at + n).map(cache_card_fetch), datarequest, qs);
+	// the white space a piece ends with goes in with the next one (or the "more" link): Chrome counted the last white
+	// space of a Visual grid as a layout shift each time something was added after it (0.013-0.019 a piece, desktop)
+	carry = html.match(/\s*$/)[0];
+	html = html.slice(0, html.length - carry.length);
+	var start = at ? area.children.length : 0;
+	if(at) { $(area).append(html); } else { $(area).html(html); }
+	at += n;
+	var rows = '#resultsearch > :nth-child(n+'+(start+1)+')';   // this piece's rows
+	updates[database](rows); resultimagesreserve(rows);
+	if(firstdone) { searchdeckcounts(qs, rows); }   // first() does the first rows'
+    };
+    var rest = function() {
+	if(at < ids.length) {
+	    searchpiecelater(function next() {
+		if(stale()) { return; }
+		// the results view left the screen (a result was tapped): the rest waits for idle time, so the card view's own
+		// drawing isn't held up behind the pieces (its view buttons moved 0.7 s after the tap at 10x: a layout shift)
+		if(!area.getClientRects().length) {
+		    if(window.requestIdleCallback) { requestIdleCallback(function() { if(!stale()) { piece(SEARCHPIECE); rest(); } }); }
+		    else { setTimeout(next, 300); }
+		    return;
+		}
+		piece(SEARCHPIECE);
+		rest();
+	    });
+	} else if(!$('.error').length) {
+	    searchmorelink(qs, carry);
+	} else {
+	    $(area).append(carry);
+	}
+    };
+    // enough for the screen and half again: 4 cards, then as many more as their height says are missing, measured again
+    // (a phone's Detail view needs 4, its picture grid 12, Simple List and a wide window's picture grid 30-40); a hidden
+    // view, no more
+    var start = function() {
+	if(stale()) { return; }
+	var top = area.getBoundingClientRect().top, want = window.innerHeight * 1.5, n = 4, bottom;
+	while(true) {
+	    piece(n);
+	    if(at >= ids.length || !area.getClientRects().length || (bottom = area.getBoundingClientRect().bottom) >= want) { break; }
+	    n = Math.max(4, Math.ceil((want - bottom) / Math.max(1, (bottom - top) / at)));
+	}
+	first();
+	firstdone = true;
+	rest();
+    };
+    // wait: the first rows too after the paint (a view button's redraw: the button's menubar and url work fill this task)
+    if(wait) { afterpaint(start); } else { start(); }
 }
 
 // a new search puts its first result in the card view, as if it had been clicked (without leaving the search view)
@@ -9310,24 +9460,30 @@ var DRAWLATERROWS = 12;
 function drawlaterok() {
     return [document.scrollingElement, $('.ui-layout-center')[0], $('#maincontent')[0]].every(function(el) { return !el || el.scrollTop < 100; });
 }
-function drawlater(area) {
-    var rows = area.children;
-    if(rows.length <= DRAWLATERROWS * 2) { return; }
-    for(var i = DRAWLATERROWS; i < rows.length; i++) { rows[i].classList.add('drawlater'); }
+// rows: how many to show at a time (default DRAWLATERROWS); tall rows want fewer, or each frame is as long again
+function drawlater(area, rows) {
+    var n = rows || DRAWLATERROWS;
+    var all = area.children;
+    if(all.length <= n * 2) { return; }
+    // not on screen (its view hidden, jQuery's inline display: none): nothing is drawn, and nothing to measure from.
+    // Read from the inline style: asking the layout here would lay out every row before they're hidden
+    for(var el = area; el; el = el.parentElement) { if(el.style && el.style.display == 'none') { return; } }
+    for(var i = n; i < all.length; i++) { all[i].classList.add('drawlater'); }
     // enough rows to fill the screen and half again (a wide window's picture grid needs more than a dozen)
     // (short rows, Simple List, may all be needed: what follows the rows must start below the screen, or it would be seen moving)
-    while(area.getBoundingClientRect().bottom < window.innerHeight * 1.5 && drawlatershow(area)) { }
+    while(area.getBoundingClientRect().bottom < window.innerHeight * 1.5 && drawlatershow(area, n)) { }
     if(!area.drawlaterrunning) {
 	area.drawlaterrunning = true;
 	afterpaint(function step() {
-	    if(drawlatershow(area)) { afterpaint(step); } else { area.drawlaterrunning = false; }
+	    if(drawlatershow(area, n)) { afterpaint(step); } else { area.drawlaterrunning = false; }
 	});
     }
 }
 // shows the next rows; false when none were left
-function drawlatershow(area) {
+function drawlatershow(area, rows) {
+    var n = rows || DRAWLATERROWS;
     var rest = area.querySelectorAll(':scope > .drawlater');
-    for(var i = 0; i < rest.length && i < DRAWLATERROWS; i++) { rest[i].classList.remove('drawlater'); }
+    for(var i = 0; i < rest.length && i < n; i++) { rest[i].classList.remove('drawlater'); }
     return rest.length > 0;
 }
 // run fn after the browser has painted what the current task changed. A tap's handler shows its answer (the view, the
@@ -9433,6 +9589,14 @@ function selectorder(key) {
     // (oracle-all-structure attributes). Older legality caches may be a flat array (same order).
     // Games without arcs cache printing.set as a plain object in alphabetical order, not
     // chronological, so they get null.
+    // Kept while the cached select's stored text is unchanged (callers only read it): the templates ask once or twice per
+    // card, and parsing the select each time was ~30 ms of a phone's 59-card list draw at 10x CPU (INP, 2026-11-30)
+    var raw = null;
+    try { raw = window.localStorage.getItem(database+"_searchselect_"+key); } catch(e) { }
+    var memo = selectordermemo[database+" "+key];
+    if(raw !== null && memo && memo.raw === raw) {
+        return memo.order;
+    }
     var sel = cache_select(key);
     if(!Array.isArray(sel)) {
         return null;
@@ -9446,8 +9610,13 @@ function selectorder(key) {
         var vals = group[Object.keys(group)[0]];
         order = order.concat(Array.isArray(vals) ? vals : Object.keys(vals));
     });
-    return order.map(selectplaintext);
+    order = order.map(selectplaintext);
+    if(raw !== null) {
+        selectordermemo[database+" "+key] = {raw: raw, order: order};
+    }
+    return order;
 }
+var selectordermemo = {};
 function sortbyselect(items,key,valuefn) {
     // sort items into the order of a cached select (selectorder); without one, the stored order
     var order = selectorder(key);
@@ -10475,7 +10644,8 @@ function activatetemplate(type,template,split) {
   }
   if(type == 'list') {
 	  if( $('#lastlistid').val() ) {
-	    renderlist(cache_thing("list",$("#lastlistid").val()).list.Items[0]);
+	    listdrawsplit = !!split;
+	    try { renderlist(cache_thing("list",$("#lastlistid").val()).list.Items[0]); } finally { listdrawsplit = false; }
 	  }
   }
   if(type == 'card') {
@@ -10923,7 +11093,7 @@ function sendvisit() {
 // the view and game, phone or not, the long animation frame's longest script, plus the visit's layout shift.
 // No personal data: no user or visitor id (pid is random per page load), no search text, no URL or hash, no
 // card or list ids (digit runs masked), no page text but a control's own aria-label. Chrome/Edge only (Event
-// Timing interactionId); Safari sends nothing. The observers run after the frame is shown, never inside a tap,
+// Timing interactionId); browsers without it send nothing (current Safari has it and reports, without the script fields). The observers run after the frame is shown, never inside a tap,
 // and nothing here may throw into the page. Resent only when the worst tap or the shift total changed.
 (function() {
   try {
@@ -14369,7 +14539,8 @@ function searchdecklegality(qs) {
   var picked = [].concat(request['field_legality'] || []).filter(function(v) { return v; });
   return (picked.length == 1 && !request['field_banned']) ? String(picked[0]) : '';
 }
-function searchdeckcounts(qs) {
+// rows: a selector for the rows to do (searchdrawpieces adds rows a piece at a time), else every row
+function searchdeckcounts(qs, rows=null) {
   var game = database;
   if(templates[game]['active']['search'] != 'search') {
     return;
@@ -14377,14 +14548,14 @@ function searchdeckcounts(qs) {
   var legality = searchdecklegality(qs);
   var key = game+'|'+legality;
   publiccountsshown = key;
-  var fill = function() {
+  var fill = function(rows) {
     var answer = publicgamecounts[key];
     if(database != game || publiccountsshown != key || !answer || templates[game]['active']['search'] != 'search') {
       return;
     }
     var counts = answer.counts || {};
     var format = answer.format || '';   // the API's name for the legality's decks: Hidden Emperor (Jade) is Jade
-    $('#resultsearch .listitem').each(function() {
+    (rows ? $(rows).filter('.listitem') : $('#resultsearch .listitem')).each(function() {
       var head = $(this).find('.listhead').first();
       var cardid = parseInt($(this).find('.deckswipe').first().data('card'));
       var n = counts[cardid] || 0;
@@ -14397,7 +14568,7 @@ function searchdeckcounts(qs) {
     });
   };
   if(key in publicgamecounts) {
-    fill();   // still loading (null): the answer fills every row on screen then
+    fill(rows);   // still loading (null): the answer fills every row on screen then
     return;
   }
   publicgamecounts[key] = null;
