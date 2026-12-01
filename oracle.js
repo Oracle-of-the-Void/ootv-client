@@ -4344,7 +4344,7 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 	  console.log("pulling "+qs+" from local cache");
 	  showsearch();
 	  // a view button's redraw (activatetemplate) from the top of the page: drawn in pieces (searchdrawpieces), the first
-	  // screenful in this task, the rest after the paints that follow (INP). The card view keeps its card when it came from
+	  // screenful after the next paint (this task has the menubar's and url's work), the rest after the paints after (INP). The card view keeps its card when it came from
 	  // this search: it's not a new search (defaultcard was a ~40-90 ms task after every view button's redraw). Everyone
 	  // else gets the results drawn before dosearch returns, as ever
 	  if(searchdrawsplit && from == 0 && drawlaterok()) {
@@ -4360,7 +4360,7 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 	      if(datarequest.family) {
 	        familytreepanel(qs, null);
 	      }
-	    });
+	    }, true);
 	    return false;
 	  }
 	  var data = [];
@@ -8465,13 +8465,19 @@ function searchmorelink(qs, before='') {
 // template looks at the card before or after it: the #index in them counts printings or active lists), so the pieces
 // add up to exactly one render of all the cards (checked for every live game's search, visual, visual-premium and list
 // templates, 2026-11-30); a template that compares a card with its neighbours can't be drawn this way.
-// ids: the cards to draw, in order; first(): what goes with the first rows (the count, text version, defaultcard, ...).
+// ids: the cards to draw, in order; first(): what goes with the first rows (the count, text version, defaultcard, ...);
+// wait: start after the next paint too.
 // Only for paths where nothing waits for the rows (a fresh answer, a view button's redraw: see dosearch). Gives way to
 // any later dosearch and to a game switch; the "more" link goes in after the last row.
 var SEARCHPIECE = 8;
-var searchpiecelater = afterpaint;   // when the next piece goes in (a test can swap it: requestIdleCallback measured no better, 2026-11-30)
-function searchdrawpieces(qs, datarequest, ids, first) {
+// the next piece goes in 20 ms after the paint: a tap's touchend and then its click reach the page one after the other
+// (the browser waits for the touchend's listeners before it makes the click), and with the pieces straight after each
+// paint the click waited behind several of them: a card tapped 150-400 ms after the Detailed button, delay ~220 ms at
+// 10x CPU with no gap, ~110 with 20 ms, ~100 with 50 (requestIdleCallback: no better than none). A test can swap it
+var searchpiecelater = function(fn) { afterpaint(function() { setTimeout(fn, 20); }); };
+function searchdrawpieces(qs, datarequest, ids, first, wait=false) {
     var game = database, drawing = searchdrawcount, area = $('#resultsearch')[0], at = 0, firstdone = false, carry = '';
+    var stale = function() { return searchdrawcount != drawing || database != game; };   // a later search or redraw draws instead
     var piece = function(n) {
 	var html = carry + rendercards(ids.slice(at, at + n).map(cache_card_fetch), datarequest, qs);
 	// the white space a piece ends with goes in with the next one (or the "more" link): Chrome counted the last white
@@ -8487,8 +8493,15 @@ function searchdrawpieces(qs, datarequest, ids, first) {
     };
     var rest = function() {
 	if(at < ids.length) {
-	    searchpiecelater(function() {
-		if(searchdrawcount != drawing || database != game) { return; }   // a later search or redraw draws instead
+	    searchpiecelater(function next() {
+		if(stale()) { return; }
+		// the results view left the screen (a result was tapped): the rest waits for idle time, so the card view's own
+		// drawing isn't held up behind the pieces (its view buttons moved 0.7 s after the tap at 10x: a layout shift)
+		if(!area.getClientRects().length) {
+		    if(window.requestIdleCallback) { requestIdleCallback(function() { if(!stale()) { piece(SEARCHPIECE); rest(); } }); }
+		    else { setTimeout(next, 300); }
+		    return;
+		}
 		piece(SEARCHPIECE);
 		rest();
 	    });
@@ -8498,13 +8511,23 @@ function searchdrawpieces(qs, datarequest, ids, first) {
 	    $(area).append(carry);
 	}
     };
-    // enough for the screen and half again, measured as they go in: 4 cards, then 8, 16, ... (a phone's Detail view needs
-    // 4, its picture grid 12, Simple List and a wide window's picture grid more); a hidden view, no more
-    var n = 4;
-    do { piece(n); n *= 2; } while(at < ids.length && area.getClientRects().length && area.getBoundingClientRect().bottom < window.innerHeight * 1.5);
-    first();
-    firstdone = true;
-    rest();
+    // enough for the screen and half again: 4 cards, then as many more as their height says are missing, measured again
+    // (a phone's Detail view needs 4, its picture grid 12, Simple List and a wide window's picture grid 30-40); a hidden
+    // view, no more
+    var start = function() {
+	if(stale()) { return; }
+	var top = area.getBoundingClientRect().top, want = window.innerHeight * 1.5, n = 4, bottom;
+	while(true) {
+	    piece(n);
+	    if(at >= ids.length || !area.getClientRects().length || (bottom = area.getBoundingClientRect().bottom) >= want) { break; }
+	    n = Math.max(4, Math.ceil((want - bottom) / Math.max(1, (bottom - top) / at)));
+	}
+	first();
+	firstdone = true;
+	rest();
+    };
+    // wait: the first rows too after the paint (a view button's redraw: the button's menubar and url work fill this task)
+    if(wait) { afterpaint(start); } else { start(); }
 }
 
 // a new search puts its first result in the card view, as if it had been clicked (without leaving the search view)
