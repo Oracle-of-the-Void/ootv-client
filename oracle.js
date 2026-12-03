@@ -4496,7 +4496,9 @@ var listdrawpieces = false; // true while dolist draws
 var listdrawsplit = false;  // true while a view or size button's activatetemplate draws the list
 var listdrawcount = 0;      // counts list draws: a split draw gives way to a later one
 var listdrawshow = null;    // dolist's showlist, run as the list is put in the page
+var LISTSTEPMS = 12;
 function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
+    var started = performance.now();
     console.log(["rendering list: "+sort,listid,listoutput]);
     if(listid && !listoutput && liststale(listid)) {
 	console.log("list no longer wanted: "+listid);
@@ -4577,10 +4579,6 @@ function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
 	    $.extend(listtmpl, listtablecolumns(shown, listid));
 	    listtablesections(rows, listtmpl);
 	}
-	var html = getactivetemplate('list').render(rows,listtmpl);
-	if(table) {
-	    html = listtablewrap(html, listtmpl);
-	}
 	if(listoutput && listoutput.startsWith('text')) { 
 	    var textparts = listoutput.split(",");
 	    var textdata = textparts[0] == 'textsnm' ? snmlistnames(listdata) : listdata;
@@ -4593,31 +4591,52 @@ function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
 	    var data = new Blob([text.replace(/\n/g, "\r\n")],{type: 'text/plain'});
 	    listfileout(data, (textparts.find(checkfilename)?textparts.find(checkfilename).replace("filename:",''):"decklist")+".txt");
 	} else {
-	    var stats = liststats(listdata,listid); // before the header, which shows its deck check (listcheckhtml)
-	    var page = listheader(listid)+listlayout(stats, listmissing(listid,missing)+html);
+	    var stats, head;
+	    var info = function() {
+		stats = liststats(listdata,listid); // before the header, which shows its deck check (listcheckhtml)
+		head = listheader(listid);
+	    };
+	    var template = getactivetemplate('list');
 	    var view = templates[database]['active']['list'];
 	    var pieces = listdrawpieces && listnopieces.indexOf(view) < 0;
 	    var drawing = ++listdrawcount;
 	    var show = listdrawshow;
-	    // opening a list from another view: drawn after the next frame too, so a tap then waits on half the work
+	    // opening a list from another view: drawn after the next frame too, so a tap then waits on part of the work
 	    var opening = !!show && document.getElementById('resultlist').style.display == 'none';
+	    var html, built = document.createElement('div');
+	    var render = function() {
+		html = template.render(rows,listtmpl);
+		if(table) {
+		    html = listtablewrap(html, listtmpl);
+		}
+	    };
+	    // the page is built off screen, symbols and all (:g2:, :gstar:, ... as the search and card views have them:
+	    // updates rewrites the .listbody html, so it goes before everything that works on the rows): none of it is
+	    // laid out until draw puts it in
+	    var build = function() {
+		$(built).html(head+listlayout(stats, listmissing(listid,missing)+html));
+		updates[database](built);
+		// the list a hidden view still holds goes now, while taking it out costs no layout: left in, showing
+		// the view laid the old list out, every row, just to replace it (~150 ms of a Detailed reopen's ~330 ms
+		// draw on a phone at 10x CPU, 2026-12-02)
+		if(opening) { $("#resultlist").empty(); }
+	    };
 	    var draw = function() {
 		if(listdrawcount != drawing) { return; }   // a later draw took over
 		if(show) { show(); }
 		var later = pieces && drawlaterok();
-		$("#resultlist").html(page)
+		var page = document.createDocumentFragment();
+		while(built.firstChild) { page.appendChild(built.firstChild); }
+		$("#resultlist").empty().append(page)
 		    .toggleClass('versionmenuon', !!listeditable(listid) && gestureon('versionmenutouch'));
-		if(later) { drawlater($('#resultlist div.listlayoutcards')[0], listpiecerows[view]); }
 		renderlisteditarea(); // the bar's counts, from this draw
+		if(later) { drawlater($('#resultlist div.listlayoutcards')[0], listpiecerows[view]); }
 		listnotesfit();
 		liststatslegal();
 		liststatscutoff();
 		liststatspinbutton();
 		listtableheads(listtmpl);
 		listtablestripe();
-		// symbols (:g2:, :gstar:, ...) as the search and card views have them; before the handlers below,
-		// since it rewrites the .listbody html
-		updates[database]('#resultlist');
 		deckviewflow();
 		resultimagesreserve('#resultlist');
 		liststatskwmark(); // after the symbols and deck flow, which rebuild the cards' html
@@ -4628,13 +4647,15 @@ function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
 		}
 	    };
 	    // a view or size button's redraw (activatetemplate), or a list opened from another view, from the top of the page:
-	    // built in this task, put in the page after the next frame, so a tap made meanwhile is answered between the two
-	    // (INP), as dosearch does. Not if another draw of the list started in between (an edit, a second button, another
-	    // list): that one draws
+	    // put in the page after the next frame, so a tap made meanwhile is answered first (INP), as dosearch does. The
+	    // stats, the template and the page build before it each wait a frame too once the task has run LISTSTEPMS (a phone: a
+	    // Detailed list of 45 cards is ~100 ms a step at 10x CPU, and a tap waits for one step, not all of them; a
+	    // desktop runs them through in one task, as it always did). Not if another draw of the list started in between
+	    // (an edit, a second button, another list): that one draws
 	    if((listdrawsplit || opening) && drawlaterok()) {
-		afterpaint(draw);
+		insteps([info, render, build, function() { afterpaint(draw); }], LISTSTEPMS, started, function() { return listdrawcount == drawing; });
 	    } else {
-		draw();
+		info(); render(); build(); draw();
 	    }
 	}
     }
@@ -6046,9 +6067,25 @@ function dolist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
     // (listinfo passes listoutput "null" or "null,noheaders" for a plain draw: only text, Sun and Moon and PDF are exports)
     var exporting = !!listoutput && !String(listoutput).startsWith('null');
     var shown = !exporting && getactivetemplate('list') !== undefined;
-    listdrawpieces = true;
-    listdrawshow = shown ? showlist : null; // the url (showview)
-    try { refreshlist(listdata,listlist,sort,listid,listoutput); } finally { listdrawpieces = false; listdrawshow = null; }
+    var build = function() {
+	listdrawpieces = true;
+	listdrawshow = shown ? showlist : null; // the url (showview)
+	try { refreshlist(listdata,listlist,sort,listid,listoutput); } finally { listdrawpieces = false; listdrawshow = null; }
+    };
+    // opened from another view, from the top of the page (where its draw waits a frame too): the build (sort, printings,
+    // template: 85-160 ms on a phone at 10x CPU) waits for the tap's frame, so the tap that opens a list already loaded
+    // is answered at once (INP, 2026-12-02). Not if the list was drawn meanwhile (an edit, a refetch): that draw has
+    // the newer rows, the view only needs showing
+    if(shown && document.getElementById('resultlist').style.display == 'none' && drawlaterok()) {
+	var seen = listdrawcount;
+	afterpaint(function() {
+	    if(listid && liststale(listid)) { return; }
+	    if(listdrawcount != seen) { showlist(); return; }
+	    build();
+	});
+	return;
+    }
+    build();
     if(!shown) {
 	showlist();
     }
@@ -9474,8 +9511,10 @@ function drawlater(area, rows) {
     while(area.getBoundingClientRect().bottom < window.innerHeight * 1.5 && drawlatershow(area, n)) { }
     if(!area.drawlaterrunning) {
 	area.drawlaterrunning = true;
-	afterpaint(function step() {
-	    if(drawlatershow(area, n)) { afterpaint(step); } else { area.drawlaterrunning = false; }
+	// 20 ms after each paint, as the search's pieces wait (searchpiecelater): a tap's touchend and click reach the page
+	// one after the other, and with rows shown straight after every paint the click waited behind several frames of them
+	searchpiecelater(function step() {
+	    if(drawlatershow(area, n)) { searchpiecelater(step); } else { area.drawlaterrunning = false; }
 	});
     }
 }
@@ -9485,6 +9524,19 @@ function drawlatershow(area, rows) {
     var rest = area.querySelectorAll(':scope > .drawlater');
     for(var i = 0; i < rest.length && i < n; i++) { rest[i].classList.remove('drawlater'); }
     return rest.length > 0;
+}
+// runs the steps in order. Once the task has run for budget ms (counted from started, when the caller's own work
+// began), the next step waits for the frame to paint, so a tap made meanwhile is answered between two steps. live():
+// false stops it (something else took the work over)
+function insteps(steps, budget, started, live) {
+    var i = 0;
+    (function run(from) {
+	while(i < steps.length) {
+	    if(performance.now() - from > budget) { afterpaint(function() { run(performance.now()); }); return; }
+	    if(live && !live()) { return; }
+	    steps[i++]();
+	}
+    })(started);
 }
 // run fn after the browser has painted what the current task changed. A tap's handler shows its answer (the view, the
 // button lit), then the heavy drawing runs here, so the tap's Interaction to Next Paint doesn't wait for it (Search Console:
@@ -10483,14 +10535,14 @@ function gameheaders(headers) {
     return out;
   };
 }
-// the game's symbol tokens ([regex source, html], e.g. ":g1:") replaced in the drawn results
+// the game's symbol tokens ([regex source, html], e.g. ":g1:") replaced in the drawn results (area: a selector, or an element)
 function gamesymbols(symbols) {
   var res = symbols.map(function(s) { return [new RegExp(s[0], 'g'), s[1]]; });
   return function(area) {
     if(!res.length) { return; }
     // only the rows a symbol was found in are written back: rewriting all 50 results' html was ~60 ms of a phone's
     // redraw at 10x CPU (INP, 2026-11-30)
-    $(area+" .listbody").each(function() {
+    (typeof area == 'string' ? $(area+" .listbody") : $(area).find(".listbody")).each(function() {
       var html = this.innerHTML;
       var out = res.reduce(function(h, r) { return h.replace(r[0], r[1]); }, html);
       if(out !== html) { $(this).html(out); }
