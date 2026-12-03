@@ -4591,8 +4591,11 @@ function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
 	    var data = new Blob([text.replace(/\n/g, "\r\n")],{type: 'text/plain'});
 	    listfileout(data, (textparts.find(checkfilename)?textparts.find(checkfilename).replace("filename:",''):"decklist")+".txt");
 	} else {
-	    var stats = liststats(listdata,listid); // before the header, which shows its deck check (listcheckhtml)
-	    var head = listheader(listid);
+	    var stats, head;
+	    var info = function() {
+		stats = liststats(listdata,listid); // before the header, which shows its deck check (listcheckhtml)
+		head = listheader(listid);
+	    };
 	    var template = getactivetemplate('list');
 	    var view = templates[database]['active']['list'];
 	    var pieces = listdrawpieces && listnopieces.indexOf(view) < 0;
@@ -4645,14 +4648,14 @@ function refreshlist(listdata=[],listlist=[],sort,listid=null,listoutput=null) {
 	    };
 	    // a view or size button's redraw (activatetemplate), or a list opened from another view, from the top of the page:
 	    // put in the page after the next frame, so a tap made meanwhile is answered first (INP), as dosearch does. The
-	    // template and the page build before it each wait a frame too once the task has run LISTSTEPMS (a phone: a
+	    // stats, the template and the page build before it each wait a frame too once the task has run LISTSTEPMS (a phone: a
 	    // Detailed list of 45 cards is ~100 ms a step at 10x CPU, and a tap waits for one step, not all of them; a
 	    // desktop runs them through in one task, as it always did). Not if another draw of the list started in between
 	    // (an edit, a second button, another list): that one draws
 	    if((listdrawsplit || opening) && drawlaterok()) {
-		insteps([render, build, function() { afterpaint(draw); }], LISTSTEPMS, started, function() { return listdrawcount == drawing; });
+		insteps([info, render, build, function() { afterpaint(draw); }], LISTSTEPMS, started, function() { return listdrawcount == drawing; });
 	    } else {
-		render(); build(); draw();
+		info(); render(); build(); draw();
 	    }
 	}
     }
@@ -9508,8 +9511,10 @@ function drawlater(area, rows) {
     while(area.getBoundingClientRect().bottom < window.innerHeight * 1.5 && drawlatershow(area, n)) { }
     if(!area.drawlaterrunning) {
 	area.drawlaterrunning = true;
-	afterpaint(function step() {
-	    if(drawlatershow(area, n)) { afterpaint(step); } else { area.drawlaterrunning = false; }
+	// 20 ms after each paint, as the search's pieces wait (searchpiecelater): a tap's touchend and click reach the page
+	// one after the other, and with rows shown straight after every paint the click waited behind several frames of them
+	searchpiecelater(function step() {
+	    if(drawlatershow(area, n)) { searchpiecelater(step); } else { area.drawlaterrunning = false; }
 	});
     }
 }
