@@ -1,6 +1,6 @@
 # Play table
 
-Last updated: 2026-11-28 (the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
+Last updated: 2026-12-03 (the layer refactor, ootv-play [#840](https://github.com/Oracle-of-the-Void/ootv-play/pull/840), which also carries #838: card words renamed to one spelling (`target`, `or`/`and`), the scene overlay, table corrections asked by every rule, moments written on their one card, side words apart from seat words, and the one-card config entries moved onto their cards; 1,011 values on 384 cards and 44 on 15 Three Dynasties cards rewritten to the new words before the old ones were dropped; l5r/play version 251 (from 248; 116 paths), `l5r/fields` 192 (from 191) (section at the end); before that Three Dynasties round 2, ootv-play [#838](https://github.com/Oracle-of-the-Void/ootv-play/pull/838), bundles K1–K6 and the `fixes` key, `games/l5r3d.json` only; l5r/play unchanged at 248, `l5r/fields` 191 (section at the end); before that the Three Dynasties rule set, ootv-play [#837](https://github.com/Oracle-of-the-Void/ootv-play/pull/837), its own game file `games/l5r3d.json` on preview, in development; l5r/play unchanged at 248, `l5r/fields` 190 (the `play` description says its card words; section at the end); before that the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
 
 Before that: 2026-11-25 (player triggers, printed values, step points, one waive word, ootv-play [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804) to [#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807), l5r/play version 241, `l5r/fields` 181 (the `play` description says all of it). Config: version 241, the moment `drawshort {drawshort: draw}` (a player should draw a Fate card and can't: Doom of the Dark Lord, [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804)), `modifiers.waive.text` for the one general waive word, and `joins[requirement].ignore` empty: a waive is no longer one of the Honor Requirement's own ways past it ([#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807)).
 
@@ -15,7 +15,7 @@ Before that: 2026-11-23 (the decisions-page changes, ootv-play [#745](https://gi
 The play table (`/play/`, repo `ootv-play`; on preview only so far) plays a game from its table config: the
 zones, the layout rows, setup, card states, counters, the turn's phases and the attack, and the rules that
 change by arc. The live site reads it from the settings (`oracle-all-structure`), item **`<game>/play`**; L5R's
-is `l5r/play`, created 2026-11-03 at version 1, now version 248. There's no Admin editor for it yet.
+is `l5r/play`, created 2026-11-03 at version 1, now version 251 (248 before the layer refactor's sync). There's no Admin editor for it yet.
 
 ## Where it comes from
 
@@ -63,7 +63,7 @@ is `l5r/play`, created 2026-11-03 at version 1, now version 248. There's no Admi
 | `moving` | what is checked when a card moves, by why (since version 187; the user, 2026-11-18: "let's tackle moving with the same pattern"). A move is a card going to another zone, onto another card or off its own, its unit going out to a battle or home, or its control changing, alone or together. For each reason (`cost`, `effect` a card's effect, `hand` the card menu and drags, `play` a card bought or played, `scene` a battle or duel ending, `rule` the game's rules, `phase` a phase step, `enter` an overlay; `battle` until ootv-play [#708](https://github.com/Oracle-of-the-Void/ootv-play/pull/708)): `checks`, those named: `prevents` (a card that may not be moved off the card it is on, or whose control may not be taken: The Jade Hand, the Porcelain Mask of Fu Leng), `attach` (the new card's limits on what attaches to it), `assign` (the Province's limits on who goes there); `moments: false` (the `detached` moment doesn't hear it). Also `unique` and `join` (a card entering play: the unique rule, and whether it will join its new player), and `enter: true` (a card entering play for this reason does what its `enter` effects say; since version 189). A reason with nothing named checks nothing and nothing enters. L5R: `effect` checks `prevents`, `unique`, `join`; `hand` checks `prevents`, `attach` and does not enter; every reason but `hand` enters. |
 | `relations` | whether a card is in play by what it's on, over its zone (since version 143): `under` (under a card), `zone` (attached to a zone itself), `area` (played at a battle), `attached` (on a card), each `{play: true \| false}`. L5R: a card under another is out of play (Forgotten Tomb, The Armor of Sun Tao); a Region or Fortification on a province, and a Terrain at a battle, are in play. A card in a unit but not in play adds nothing to its Force |
 | `overlay` | buying a card onto an earlier version of it in play (since version 144): which cards (`match`), its level (`level`: a word in a field; L5R keywords Inexperienced, none, Experienced, Experienced 2 …), how many steps are free (`free`) and what more costs (`pay: difference`, the difference in cost), what the new card keeps (`keeps`), the old card's actions added to the new one (`actions`), where the old card goes (`old: under`), and none of the game's join rules (`joins: false`; `requirement: false` until 2026-11-21). Only a more experienced version goes on top. On the table: a province card's menu, Buy onto <name>. L5R: Personalities, one step free, two or more pay the difference; the old card lies under the new one, out of play, and is destroyed and counted with it |
-| `memory` | what a card forgets as it moves (since version 141; fixed in the table until then): rules, every one that fits applying, each saying when (as it leaves play, `leaves`; the zone it lands in, `into` its layout, zone, hidden or not, in play or not, a discard pile or not (`discard`, since version 181); the face it lands with) and what it forgets (`states`, `tokens`, its own ongoing changes `mods`, `flags`, what it gained `gains` or only gained `triggers`, its mark `exit`, `copy`, `production`, `expires`, another player's `control` of it, the battle it was in, `area`; since version 142). A zone where a rule forgets states can't hold a bowed or dishonored card. An edition can change it in `arcrules`. L5R: leaving play, states, tokens, gained triggers, copies, production, control, the battle it was in (Emperor CR p. 29), and the same into a discard pile from anywhere (since version 181: an Event discarded from the active area, which isn't in play, such as Inheritance, no longer keeps its end-of-turn mark and is no longer "destroyed" again from the discard pile); into a pile or a hand, states and tokens; into a hidden zone, or face down out of play, its own changes and its mark (Emperor CR p. 55; Celestial CR X.4) |
+| `memory` | what a card forgets as it moves (since version 141; fixed in the table until then): rules, every one that fits applying, each saying when (as it leaves play, `leaves`; the zone it lands in, `into` its layout, zone, hidden or not, in play or not, a discard pile or not (`discard`, since version 181); the face it lands with) and what it forgets (`states`, `tokens`, its own ongoing changes `mods`, `flags`, what it gained `gains` or only gained `triggers`, its mark `exit`, `copy`, `production`, `expires`, another player's `control` of it, the battle it was in, `area`; since version 142). A zone where a rule forgets states can't hold a bowed or dishonored card. An edition can change it in `arcrules`. L5R: leaving play, states, tokens, gained triggers, copies, production, control, the battle it was in (Emperor CR p. 29), and the same into a discard pile from anywhere (since version 181: an Event discarded from the active area, which isn't in play, such as Inheritance, no longer keeps its end-of-turn mark and is no longer "destroyed" again from the discard pile); into a pile or a hand, states and tokens; into a hidden zone, or face down out of play, its own changes and its mark (Emperor CR p. 55; Celestial CR X.4); since version 249 also `waits` as a card leaves play (what was waiting to begin on it) |
 | `piles`, `honor` | the deck an effect draws from, the hand, and the removed pile (L5R: fate, hand, removed); the counter that is Honor and the state that is dishonored |
 | `spellwork`, `unique`, `fortification` | what counts as spell-work (a Spell; a Shugenja's own ability), the Unique rule (the keyword, by title), and what a Fortification is (the trait) |
 | `scenes.main` First player | who goes first (the main scene's step `first`): `{by: <amount>, best: highest \| lowest, tie: random \| again}`, L5R the highest Honor, a tie at random (since ootv-play [#704](https://github.com/Oracle-of-the-Void/ootv-play/pull/704), version 211; `{counter, tie}` until then, top-level `firstplayer` until version 95) |
@@ -74,13 +74,14 @@ is `l5r/play`, created 2026-11-03 at version 1, now version 248. There's no Admi
 | `terms` | the game's words for the engine's general ones (bow for a quarter turn, unit for a group, ...): card code and config are read through them, and the table says them |
 | `forms` | a game word's forms in the table's sentences: `a` (with its article), `many` (plural), `up`, `low` (case) |
 | `effects` | the game's own effects, each defined once out of other effects with parameters (L5R `lay`, `higher`); card code names them like any effect |
-| `modifiers` | the rule names a card's `play.modifiers` may use (prevents, instead, produce, assign, bring, zone, ...) and how each is applied |
+| `modifiers` | the rule names a card's `play.modifiers` may use (prevents, instead, produce, scene, bring, zone, ...) and how each is applied |
 | `gates`, `afters`, `afterwords`, `watches` | facts about scenes that action gates and Reaction triggers name ("only at the battle being fought", "just after a battle"), the words their refusals say, and the facts the table watches for (L5R: an attack over the Province Strength) |
 | `targeting`, `zonetargets` | target rules: your own bowed card can't be your target unless the card says so, a target with no `from` is a card in play, whose discard pile a target is taken from, the area kinds a target may be (L5R Provinces) |
 | `effectkinds` | effects with a strength that cards name as a kind (L5R Ranged and Fear: how strong, against what, combined how) |
 | `areacards` | area cards (L5R Terrains): which hand cards they are, where and when they're played, how many, what they do and when they go |
 | `attachlimits` | what a card may hold: how many of a kind (L5R one Weapon and one Armor on a Personality), checked as a card is attached; since version 246 the rulebook's Spell rule (only a Shugenja holds Spells, up to their Chi; others none unless a card raises it), one Region to a Province (raised by a card on the area) and Fortifications on a Province any number but one of each title (`distinct: title`) |
-| `conditions` | the put-into-play conditions some card types are played under, by title (since version 246, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833)): `{<type>: {<title>: [gates]}}`, read as card code. L5R: the five Rings' conditions, from their Imperial-arc play codes; a Reaction to a player fulfilling one and not using it (A Vision of Truth) reads them |
+| `corrections` | which moves made by hand are asked about when a rule forbids them (since version 249, ootv-play [#840](https://github.com/Oracle-of-the-Void/ootv-play/pull/840)): a list of the move names `draw`, `turn`, `attach`, `remove`, `move`, `destroy`, `token`, `flip`, `search`, `counter`. L5R lists them all: a move by hand that a card's rule or the game's own rules forbid asks "… anyway as a table correction?", naming every rule in the way; a move not listed is made or refused as before. (`conditions`, the Rings' put-into-play conditions by title, is gone: they are read from the Rings' own play code) |
+| `states` | the card states the game has and the one a turning cost turns a card to (since version 249): L5R `{flags: [rot90, rot180], cost: rot90}`, bowed and dishonored, bowing as the cost. A state the game doesn't list is no word anywhere |
 | `statdestroy` | cards a stat destroys (L5R a Personality whose Chi is 0 or less, below its printed Chi) |
 | `inplay`, `enterface` | what counts as in play (L5R face up only) and the face a card lands with where its zone says none (`up`) |
 | `stacks` | states that stack into one value (L5R bowed and dishonored, read as a rotation) |
@@ -147,6 +148,9 @@ the game. Not a config key: the table's own mode, kept per game in the browser.
 From the last complete rulebook of each arc (`ootv-play` `docs/l5r/turn-sequence`). The start screen asks for the
 arc, which filters the deck lists, and the rules, which default to the arc's own; the legacy formats (Legacy,
 BigDeck, Modern, Obsidian Hand) default to the latest arc's, Three Dynasties. Any rule set can be picked.
+Three Dynasties is also being built as a game of its own by its Comprehensive Rules (ootv-play `games/l5r3d.json`,
+the chooser's "Legend of the Five Rings: Three Dynasties (in development)", preview only, since 2026-11-29): see
+"The Three Dynasties rule set" at the end.
 
 | Rules | Phases | Each battle | Starting hand |
 |---|---|---|---|
@@ -2744,3 +2748,204 @@ review has its play code.
   scene view's `counters`.
 - Fixes: an action whose effects wait for a Reaction keeps its record of being taken; a card from the hand that put
   itself into play is no longer left in both the active area and play after a Reaction to it.
+
+## The Three Dynasties rule set (2026-11-29, in development, l5r/fields 190)
+
+ootv-play [#837](https://github.com/Oracle-of-the-Void/ootv-play/pull/837) (one bundle of the local batch). Three
+Dynasties is built by its Comprehensive Rules as **its own game file while it is built**: `games/l5r3d.json` (id `l5r`,
+on the base `aeg`, one rule set and base `Three Dynasties`). The chooser lists it as "Legend of the Five Rings: Three
+Dynasties (in development)" (`games/index.json` `l5r3d`, not live), so it plays on preview only; there's no settings
+item for it and `l5r/play` is unchanged (248). When it is done it becomes a rule set of `games/l5r.json` again. Card
+code is written under `play.<key>["Three Dynasties"]` (110 cards so far; the Imperial codes are untouched). The engine
+words are in the ootv-play README (rows A1–A5, B1–B9, C1–C9, H1–H10, T1–T5, X1–X9, F1–F4) and the `l5r/fields` `play`
+description; each is a generic engine word any game can use.
+
+**How Three Dynasties differs from Imperial** (`games/l5r3d.json`):
+
+- Turn: Action, Attack, Dynasty, End of turn. The Events resolve at the start of the Action step in the order the
+  player chooses, and no action window opens until they are done. Only the turn's player buys (`purchase.turn: own`);
+  Reserve Personalities can be recruited into a battle (`purchase.also`).
+- Timing: `Engage`, `Dynasty`, `Interrupt`, `Response` added. Interrupts and Responses may not answer an Interrupt or
+  Response action; a Response resolves after what it answers (`reacting`). Reactions go in turn order from the turn's
+  player (`reactorder {from: turn}`).
+- Every action: once per turn unless Repeatable or carrying its own once per battle (`actions.limit`), none from a bowed card unless Tireless
+  (`actions.state`). A Recon action marks the Provinces it targeted for the turn (`actions.marks`). A Ring played
+  from the hand doesn't bow (`fromhand` `waive`).
+- Player abilities: every player has Dynasty Discard, Kharmic (Fate), Kharmic (Dynasty), Legacy, Proclaim, Conqueror,
+  Cycle and Naval Invasion (`ruleactions` with `who: player`), offered on the table's buttons.
+- Counters and victory: a `provinces` counter; Honor has no `negative`; Dishonor Victory is checked at the end of its
+  player's turn.
+- Gold and tokens: only a Holding with Gold Production printed gains production bonuses (`produce.bonus: stat`);
+  Wealth tokens add 1 Gold Production (`tokens.wealth`).
+- Cards joining and leaving: Loyal cards won't join a player of another clan (`joins` `refuse`); Unique is per player,
+  no control is taken of a duplicate and a duplicate taken over is discarded (`unique` `taken`, `arriving`), plus
+  Singular and Edict; Strongholds, Sensei and Winds leave play only by an effect naming their type (`leaving` `only`);
+  an overlaid less experienced card is removed from the game without leaving play (`overlay.old: remove`).
+- Attachments: Kensai carry two Weapons, a Two-Handed Weapon and another Weapon exclude each other (`attachlimits`
+  `attaching`, `says`); attachments are played from the hand at Open timing (Equip, `handplay.timing`).
+- Zones: each zone takes only its own back; a card of the other back goes to its own deck instead (`zones[].only`).
+- Scenes: every battlefield is fought at, one at a time by the attacker; Raid battlefields (a made area with no
+  sides) whose battle destroys no defending army; actions held to the units at their battlefield, with Home and
+  Remote exceptions (`local`); a Lobby needs higher Honor than each other player (`opens.needs`); duel ties won by a
+  Duelist (`if.cards`), Focus from the deck unseen and limited; a challenge may be refused only when it says so
+  (`refusable: open`).
+- Effect kinds: `melee` added; Ranged Attacks combine only with the same kind and lower a Province's strength when
+  they target one (`combine: same`, `areasteps`).
+- Gates, afters, triggers, moments: gates `opposed`, `outnumbered`, `outnumbers`, `wouldbeopposed`, `raid`; after
+  `targetattacking`; game triggers `honortaken`, `destined`, `expendable`, `dishonorabledead`, `nosecondbattle`,
+  `renew`; the battle's end is heard at home too (`moments.battleend.reach: players`). No Ancestors or Celestials.
+
+**New and widened words** (engine; the shape, then the card):
+
+- Actions and costs: `limit` and `state` on every action (above); a player's own abilities (`ruleactions` with
+  `who: player`, taken with `cardaction {rule}`); `cost {choose: [costs]}`, one of the costs, the player asked when
+  more than one can be paid (Yasuki Yushiro: bow or discard the Favor); `handplay.timing`; a `fromhand` entry's
+  `waive`.
+- Which action: `negate {action: {timing: [Battle, Engage]}}` (The Sun Returns).
+- Marks: `{mark, at: target | here, until}` kept on an area for its players and the condition `here {mark}` (Recon:
+  "if you have Recon").
+- Scenes: `open {scene: attack, at: make}` on a scene whose make has no sides opens its whole chain at the made area
+  (Black Veil Estates' Raid Attack), with the rule condition `made` and the fact `madearea`; `open {refuse}` (Storm
+  Heart: "If he is honorable, he may refuse"); `opens.needs`; a scene rule's `if.cards`; `sceneset {field, side}`
+  (Kaiu Kanna: Force as the duel stat); `scenemove {unseen}` and a move's limit held for effects too;
+  `freeaction {first: {step}}` (Naval Invasion); `purchase.also`; walks `order: choose`, `all`, `pickonly`;
+  `onlywithgroups {unless}`; `local` held to groups.
+- Duels and totals: `focus {reveal: [effects]}` ("As a Focus Effect:": The Fortunes Smile); `bonus {total}` to a
+  player's part of a scene total (a Lobby bonus: Western Provinces).
+- Tokens: a token type's number `attrs` and `byname` (Wealth).
+- Conditions: `player {lowest, alone: true}` (Compassion: fewer Provinces than all other players) and
+  `player {highest}`; `if {side: opposed, has}`; `if {after}` with a moment's `reach: players` (Brilliant Victory);
+  `turn {whose, nth}` (Cycle: "If it is your first turn"); `gains.<counter>.instead.cards` (a dishonorable Samurai
+  rehonored by a gain from a card attached to or targeting him).
+- Durations and triggers: `until {end: <phase>, of: turn}`; a trigger's `once: turn | phase | ever | {times, until}`;
+  a trigger's (and a gained trigger's) `at {end: <phase>}`.
+- Effects: `make` keeps signed stats, the other card fields and the made card's `play`; `choose {by: target}`; a
+  grant's `to {where: here, whose}`; `refill {zone: target | from, face: up}` (Kharmic: "refill it faceup"; Renew).
+- Fixed for every game: a target slot's side read against the first pick only for later slots; `inplay {whose}` and
+  `notwith` read as they should; words no reader takes are refused as the code is tried; an `upto` slot ends at a
+  pick of the other shape.
+
+## Three Dynasties round 2 (2026-11-29, in development, l5r/fields 191)
+
+ootv-play [#838](https://github.com/Oracle-of-the-Void/ootv-play/pull/838): the six bundled engine asks K1–K6 (about
+80 cards), turned on in `games/l5r3d.json` only. Imperial and LBS play as before: every new word and every fault fix is
+off unless a game's config turns it on, the fixes by the new key `fixes {<name>: true}`. l5r/play is unchanged (248).
+
+**Changed in `games/l5r3d.json`**: `actions.limit` also frees an action carrying its own once per battle; `looking
+{hold: true}`; `purchase.paidby: true`; `addcost {name: Invest, raises: true}` (CR I10); afters `wonturn`, `wonraidturn`;
+moments `discardedfor`, `handdiscardedfor`, `effectdiscarded`, `acted`, `assigned`, `attached`, `fromhand`; all ten
+`fixes` on.
+
+**New and widened words** (engine; the shape, then the card):
+
+- The answered action (K1): a Reaction's gate `after {event: {action: {timing, keywords, card, by, any}, moved, drew}}`
+  reads the action it answers (Latest Fashions: "it targeted or was from this Personality"); `aimed {all}`; who words
+  `reactedtargets`, `aimed`, `moved`; `until {resolved: event}` (until the answered action is done); conditions
+  `acted {by}` and `turned {to, by: this}`.
+- Use limits (K2): an action's `ability: <name>` (two printed actions of one ability count once); effect `{limit: {add,
+  of, choose, after}}` and bonus `{limit}` for extra uses (Again!); bonus `{action, keywords}`; a player's gained
+  trigger's `once` counted per player and giver; a replacing destroy trigger's `once`.
+- A card's own Gold (K3): `play.produce.extra {add, for}` (earmarked: Platinum Mine), `play.produce {add, if, unless}`
+  (House of Virtues); `purchase.paidby` and the condition `paidby` (Vast Paddy Fields); `addcost` and
+  `play.addcost.<rules>` (Invest: the table asks each optional cost yes or no), the condition `{paid: <name>}`.
+- Counting (K4): an amount's `group: true` on any field (Hired Killer); a unit match `{sum: <field>, min, max}` (Akaru
+  no Oni); a fact's `turn: true` (Yogo Jun); `player {highest | lowest: <amount>, alone}` (Ring of the Void); `did
+  {this: phase}`; a gained trigger's `anywhere: true` (Air Dragon) and `at {end: this}` (Honesty).
+- Found cards (K5): who word `found` and `if {found}`; `refill {zone, with, face}`; a search's `to {zone}` (Jade Pearl
+  Inn); a look's `{to: play}`, `rest`, `must`, held by `looking {hold}` (Banish All Shadows, Forced Conscription);
+  `freeaction {only: {card}}`; a cost `{remove: who}`.
+- Faults (K6, behind `fixes`): `to: target` reaches the target players for a counter change; a recorded field changed on
+  a card is read by the scene total (Weigh the Cost); a player's gained trigger fires once per moment; a lent trigger's
+  question keeps its giver; `if {side, has}` from a card not in play (Covert Attack); `other` on a bonus, in `inplay`
+  and on a choose option; `at {end, whose}` (Heaven Has No Justice); words read as nothing are refused as the code is
+  tried.
+
+## The layer refactor (2026-12-03, l5r/play version 249 to 251, l5r/fields 192)
+
+ootv-play [#840](https://github.com/Oracle-of-the-Void/ootv-play/pull/840) (rounds 5 to 18 of the layer decisions, the user's answers 2026-11-30 to 2026-12-03; joined with
+Three Dynasties round 2, #838, before it went to preview). It keeps the engine, the game and the cards in their own
+layers: one spelling for each card word, a game rule said once in config or on its one card, never both. The engine words
+are in the ootv-play README (rows "scene overlay", "table corrections", "moments (R5-E)", "moments (R8-E)", "moments
+(R9-E)", "printed words held by a player", "`states`", "a stop entry's words") and the `l5r/fields` `play` description
+(its last paragraph). **The cards were written first**: 1,011 values on 384 cards (2026-12-03 07:16 UTC) and 44 on 15
+Three Dynasties cards (08:10 UTC), each to the new words, then the old readers were taken out; a card or config still
+saying an old word is refused when its code is checked, or does nothing.
+
+**Words renamed** (old, then new; the old word is gone):
+
+- A list of conditions or matches `any: [...]` / `all: [...]` is `or: [...]` / `and: [...]`, in card code and config
+  (gates, afters, `turncounts`, `effectkinds`); an after `{event, or}` is `{or: [{event: A}, {event: B}]}`.
+- The card a rule is about is `target` everywhere: a stop entry's, a waive's, an allow's, a once's, a blank's, an
+  instead's `on`, a cost count's `to`, a join pick's `with`, a printed scene rule's `is`, an effect kind's `against` and
+  `on` (`target: self | host | unit | group`). A stop entry's `on` stays only for a look's places (hand, face down).
+- What an action targets, in "which action": `aimed` is `action {target}` (L5R `terms.aimed` is `terms.target`);
+  `did {target: true}` is `did {as: target}`; a prevents' `issued` is `opener`.
+- A card's tokens in a match: `counters` is `tokens {has, min, max}` (`of: host`: the card carrying them); `counters` in
+  a match is the player's counter.
+- A scene record's `fell` is `areadestroyed` (the L5R after named `fell` keeps its name).
+- A cost entry's `action` is the whole "which action" rule (`{action: {keywords: [Kolat]}}`); a pile pick's
+  `out: here` beside `from` is `from: here`.
+
+**How a scene runs, changed by a card: the scene overlay.** One word sets keys of the scene's own config for one
+scene or a while, in place of a word per thing (`sceneset`/`open` `first`, `override`, `field`, `faceup`, move limits,
+`refusecost`, `win`, `lose`, `only`, `end`; the held `pick`, `assign`, `against`, `turns`; the modifiers `assign`,
+`refusecost`, `strikefirst`; the effect `contest`; all gone):
+
+- `scene {set: {<path>: value}, for?, side?}` as an effect, `open {..., set, add}` as the scene opens,
+  `lasting {scene: {set, for, players?}}` for a while, and a card's modifier `scene {in?, set, add, side?}` (printed) or
+  `scene {set, for, whose}` held while it is in play (`whose: yours | theirs | any`, required: whose scenes it changes).
+- `add: {<path>: [items]}` appends to a list of the scene's config (its `end`, a step's `start` or `first`, `case.win`,
+  `case.lose`), never in place of it.
+- Paths read: `steps.<step>.first`, `.turns`, `.pick`, `.actions`, `.moves.<move>.face`, `.limits`, `.refusecost`;
+  `total.field`; `case.win`, `case.lose`; `open`; `tie`; `assign.first`, `.face`, `.illegal`; `opens.against`; `only`.
+- Each is said in the scene's own words (`says` `set <path>`, `add <path>`; L5R's duel: "the winner also gains 2 Honor").
+- Cards written so: Ring of Water (the Defender assigns first, held by the Ring), Takao and Tetsubo (first strike as an
+  added first rule; `strikefirst` and the duel's `{side: challenger, has: strikefirst}` first rule are gone), Familiar
+  Surroundings, Delicate Calculations (`opens.against: 2`), Hazardous Ground (two actions a turn in the battle), Fu
+  Leng's Horde (`only: defend`, an added `end`), the twelve duel-outcome cards (their outcome added to the duel), For the
+  Empire (the outcome follows the roles picked up front), Behind Night's Shadow, Bayushi Yokuan.
+- Every step where players take turns says how many actions a turn there is (`actions: 1`), and the attack how many
+  players it may be opened against (`opens.against: 1`).
+
+**Table corrections**: a move made by hand (a draw, a bow or straighten, an attach, discard, destroy, move, a token, a
+flip, a search take, a counter) that a rule forbids is refused with the question "<card>: <rule>. <Move> anyway as a
+table correction?", naming every rule in the way (a card's own, a card on it, its area's, the cards in play, a rule a
+player holds; the game's attach limits, a card's "will only attach to", the Unique rule, the join rules such as the Honor
+Requirement, a token limit, a search's limits). Yes makes it set apart from the rules and unheard (no Reaction sees it),
+logged "Table correction: …". A deal that reveals a second Unique asks too; No sends that card to its discard pile.
+Which moves ask is the game's: `corrections` (above); L5R's by-hand moves also read the Unique rule
+(`moving.hand.checks [prevents, attach, unique]`) and an area's limit says "a Region" (`forms.Region`).
+
+**Moments**: every event the table keeps a record of can be a card's moment. A game names a moment for each engine
+moment (L5R `always`, `produced`, `paying`, `destroying`, `turnstart`, `turnend`, `entersplay`: a card has entered play
+however it came), and a card can write a moment its own (an inline moment, with its own words) instead of a config name.
+A player's moments (a counter changed, a draw, a short draw) end what lasts "until" them for the players named, and
+fire the triggers of that player's cards.
+
+**Sides and seats**: a side word (`attacking`, `defending`) is every unit on that side, allies' included; a seat word
+(`attacker`, `defender`) is that one player and their own cards only. Config says which it means (the attack's and
+battle's `end`, the moments `attackassigned`, `battleassigned`: `attacking`, `defending`); a seat word where a side is
+meant is refused. Every whose word reads the card's controller (owner only by the word `owner`). `from: here` and
+`here` read as `yours` (`targeting.whose.here`).
+
+**Config moved onto its one card** (L5R; each written on its card first): gates `unopposed`, `outforced`,
+`outforcing`, `ahead`; afters `aided`, `attackdefender`, `hadunits`, `undefended`, `attacked`, `over`, `terrains`,
+`restored`, `seppuku`, `boughtfull`, `stood`, `selfattacking` (`acted`, `unanswered` gone with no user); moments
+`phaseunbowed`, `rehonored`, `honorgained`, `overpaid`, `areamoved`, `ninjaattached`, `politicalfailed`,
+`eventresolved`, `battlebows`, `honorwin`, `firstterrain`, `selftarget`; `conditions` (A Vision of Truth reads the
+Rings' own play code). Oni no Kamu's `play.holding` is a printed negate of the Stronghold.
+
+**Other config** (l5r/play 249, 116 paths from 248; 250 and 251 only rewrote `scenes.attack.opens.against` from true to 1): `states`; `scenes.battle.turnedby: rot90` and the attacking side's
+`putback {state: rot90, home: true}`; `memory` forgets `waits`; `terms.groups.name: army`; the says words for the
+overlay (attack, battle, duel, lobby `set open`, challenge `or`); the battle's `says.destroyer`; `modifiers` texts for
+`presence`, `joinreq`, `ranged`, `fear` in the new words; each rule set's turn and battle steps `actions: 1`
+(`arcrules`), and Three Dynasties' placement and Courtesy step (#838) under `arcrules.Three Dynasties`.
+
+**Three Dynasties** (`games/l5r3d.json`, preview only, no settings item): the same renames (`actions.limit.unless`
+`or`, `afters.wonraidturn` `and`, `moments.assigned.assign [attacking, defending]`); its one-card entries removed except
+`unopposed`, `stood` and `attacked`, which two unwritten codes still name. #838's words in the new spelling: an
+answered action's `action {target}` (was `aimed`), `target {and: [...]}` (was `aimed {all}`); Latest Fashions as
+`after {or: [...]}`. The who word `aimed` (the answered action's targets the gate fits) keeps its name.
+
+**Unchanged**: Imperial and LBS games play as before except where a row above says (the seeded test games are identical
+with the cards' new codes); `play.waits` stays a word with no card (Water Dragon is now a Reaction to the turn's start).
