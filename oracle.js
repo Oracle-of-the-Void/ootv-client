@@ -901,6 +901,26 @@ function listeditpermission() {
   }
   return [database,'*'].some(function(g) { return Array.isArray(groups[g]) && groups[g].includes('listedit'); });
 }
+// a site admin: groups['*'] holds '*' (as ootv-search lib/admin.js siteadmin)
+function siteadminuser() {
+  var user = cache_thing("user","data");
+  var groups = user && user.oracle && user.oracle[0] && user.oracle[0].groups || {};
+  return Array.isArray(groups['*']) && groups['*'].includes('*');
+}
+// Move to another account (site admins; POST /admin listmove, audited): the dialog is in useradmin.js,
+// loaded on first use. Any list, yours too.
+function listmoveopen(listid) {
+  if(!siteadminuser()) {
+    return;
+  }
+  if(window.useradminloaded) {
+    listmovedialog(listid);
+    return;
+  }
+  $.ajax({url: 'useradmin.js?v='+ootvversion, dataType: 'script', cache: true})
+    .done(function() { listmovedialog(listid); })
+    .fail(function() { modal('Move list', '<span class="error">Could not load the admin page.</span>'); });
+}
 // someone else's list an admin may open for editing (ootv-search /list marks it adminedit)
 function listadmincan(listid) {
   if(!listid || listmine(listid) || !listeditpermission()) {
@@ -4783,7 +4803,7 @@ function listheader(listid) {
     }
     return $.templates("#template-listheader").render(meta,{"listtypes": listtypes, "mine": mine,
 	"active": activelists.indexOf(String(listid)) > -1, "pdfallowed": pdfallowed(), "snm": snmallowed(),
-	"awardmod": gamepermission('listaward'), "adminedit": listadminedit(listid), "admincan": listadmincan(listid), "adminnotify": !!(adminediting[listid] && adminediting[listid].notify), "deckbuild": !!deckbuildconfig(),
+	"awardmod": gamepermission('listaward'), "adminedit": listadminedit(listid), "admincan": listadmincan(listid), "adminnotify": !!(adminediting[listid] && adminediting[listid].notify), "deckbuild": !!deckbuildconfig(), "sitemove": listloggedin() && siteadminuser(),
 	"loggedin": listloggedin(), "database": database, "mon": liststrongholdmon(listid), "check": listcheckhtml[listid] || '', "notesopen": !!listnotesopen[listid]});
 }
 // list view header: long notes start cut to a few lines. Show more / Show less, or clicking in to edit, opens them;
