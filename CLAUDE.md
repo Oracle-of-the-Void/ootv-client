@@ -200,7 +200,7 @@ or tests. The files in this directory are exactly what gets served.
   `ootv-claude/hand-deploy/deploy-client.sh dev --go` deploys the same commit from this machine, unasked; doing both
   is fine.
 
-To wait for a prod deploy, watch the run (`gh run list --workflow deploy.yml`), then check `version.json`.
+To wait for a prod deploy, watch the run (`gh run list --workflow deploy.yml`), then check `version.json`. Make sure the run's `headSha` is the new commit (a run can start minutes late) and never request `oracle.js?v=<new sha>` or `oracle.css?v=<new sha>` before it has finished: CloudFront then stores the old file under the new address, `immutable` for a year, and the release isn't live until the next deploy changes the address (2026-12-04, `b6f02f935b75`).
 
 Browsers pick up a deploy without a hard reload. `.github/stamp-version.sh` stamps the
 checkout with the commit: local `.js`/`.css` refs in the top-level `*.html` get `?v=<sha>`,
