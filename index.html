@@ -1067,7 +1067,7 @@ proxies and public decklists, for:</p>
 
 <!-- list view: the list's directory details as a header. ~mine: the user's own list, with the directory's
      controls (activate toggle, actions menu, rename, type/legality/public, notes) and, when it's public, the
-     share link; ~adminedit: someone else's list an admin edits with those controls (no Delete), under a banner (after Edit as admin, ~admincan, and its popup: listadminopen); anyone else's (a shared deck) is read only, under a banner naming the owner (ownername, from
+     share link; ~sitemove: a site admin, who gets the move icon (Move to another account: listmoveopen, useradmin.js listmovedialog) on any list; ~adminedit: someone else's list an admin edits with those controls (no Delete), under a banner (after Edit as admin, ~admincan, and its popup: listadminopen); anyone else's (a shared deck) is read only, under a banner naming the owner (ownername, from
      the API), with Copy to my lists and the downloads. ~mon: the Stronghold's clan mon before the name. source: where a copy came from (template-listsource).
      The fields save on blur through data-listfield (listheaderfield in oracle.js). -->
 <!-- list header: moderator marks, a tournament result (award) and pre-constructed (precon), side by side: listawardedit / listpreconedit in oracle.js -->
@@ -1091,7 +1091,7 @@ proxies and public decklists, for:</p>
   <div class="listviewtitle">
     <button aria-label="Activate List to Add cards from search" data-balloon-pos="down-left" class="iiconic idyellow listtoggleoff"{{if ~active}} style="display:none"{{/if}} onclick="activatelist('{{:listid}}');"><svg class="feather"><use xlink:href="res/feather-sprite.svg#toggle-left"></svg></button><button aria-label="Deactivate List" data-balloon-pos="down-left" class="iiconic ipositive listtoggleon"{{if !~active}} style="display:none"{{/if}} onclick="deactivatelist('{{:listid}}');"><svg class="feather"><use xlink:href="res/feather-sprite.svg#toggle-right"></svg></button>
     <span class="dirmenucell">{{include tmpl="#template-listmenu" ~inheader=true/}}</span>
-    {{:~mon}}<span class="listviewname" data-list="{{:listid}}" data-listfield="name" data-prev="{{>name}}">{{:name}}</span><button aria-label="Rename" data-balloon-pos="down" class="iiconic iblue" onclick="listheaderrename(this);"><svg class="feather"><use xlink:href="res/feather-sprite.svg#edit-2"></svg></button>
+    {{:~mon}}<span class="listviewname" data-list="{{:listid}}" data-listfield="name" data-prev="{{>name}}">{{:name}}</span><button aria-label="Rename" data-balloon-pos="down" class="iiconic iblue" onclick="listheaderrename(this);"><svg class="feather"><use xlink:href="res/feather-sprite.svg#edit-2"></svg></button>{{if ~sitemove}}<button aria-label="Move to another account" data-balloon-pos="down" class="iiconic iblue listmovebutton" onclick="listmoveopen('{{:listid}}'); return false;"><svg class="feather"><use xlink:href="res/feather-sprite.svg#move"></svg></button>{{/if}}
     <span class="listviewdates">{{if createdate}}Created {{formatDate:createdate}}{{/if}}{{if modified}} &#149; Modified <span id="listhdr_modified:{{:listid}}">{{formatDate:modified}}</span>{{/if}} &#149; Id {{:listid}}</span>
   </div>
   <div class="listviewdetails listviewcontrols">
@@ -1116,7 +1116,7 @@ proxies and public decklists, for:</p>
   </div>
   <div class="listviewtitle">
     <span class="dirmenucell">{{include tmpl="#template-sharedlistmenu"/}}</span>
-    {{:~mon}}<span class="listviewname">{{>name}}</span>
+    {{:~mon}}<span class="listviewname">{{>name}}</span>{{if ~sitemove}}<button aria-label="Move to another account" data-balloon-pos="down" class="iiconic iblue listmovebutton" onclick="listmoveopen('{{:listid}}'); return false;"><svg class="feather"><use xlink:href="res/feather-sprite.svg#move"></svg></button>{{/if}}
   </div>
   <span class="listviewdetails">
     {{:~listtypes[type] || type}}
