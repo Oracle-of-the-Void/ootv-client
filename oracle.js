@@ -11124,6 +11124,7 @@ function sendvisit() {
   try {
     if(!window.PerformanceObserver || !window.PerformanceEventTiming || !('interactionId' in PerformanceEventTiming.prototype) || !navigator.sendBeacon) return;
     var worst = null, wframe = null, top = [], idmin = 0, idmax = 0, cls = 0, frames = [], sentsig = '', seq = 0, obs = [];
+    var clsw = 0, win = 0, winstart = 0, winlast = 0, big = null;   // the worst 5 s window of shifts (Google's CLS), and the biggest single shift
     var pid = Math.random().toString(16).slice(2, 10);
     var short = function(s, n) { return String(s || '').replace(/\d{3,}/g, '#').slice(0, n); };
     var overlaps = function(f) { return worst && f.startTime < worst.start + worst.dur && f.startTime + f.duration > worst.start; };
@@ -11161,7 +11162,19 @@ function sendvisit() {
       frames.push(f); if(frames.length > 20) frames.shift();
       if(overlaps(f) && (!wframe || f.duration > wframe.duration)) wframe = f;
     }); } catch(x) {} };
-    var onshifts = function(list) { try { list.getEntries().forEach(function(s) { if(!s.hadRecentInput) cls += s.value; }); } catch(x) {} };
+    var onshifts = function(list) { try { list.getEntries().forEach(function(s) {
+      if(s.hadRecentInput) return;
+      cls += s.value;
+      // a window: shifts under 1 s apart, 5 s at most
+      if(win && s.startTime - winlast < 1000 && s.startTime - winstart < 5000) win += s.value; else { win = s.value; winstart = s.startTime; }
+      winlast = s.startTime; clsw = Math.max(clsw, win);
+      if(big && s.value <= big.sv) return;
+      // what moved: the source that covers the most (resolved now; a text node reports its element)
+      var src = (s.sources || []).reduce(function(a, b) { var ar = function(r) { return r.width * r.height; }; return !a || ar(b.currentRect) > ar(a.currentRect) ? b : a; }, null);
+      var el = src && src.node && (src.node.nodeType == 1 ? src.node : src.node.parentElement), t = target(el);
+      big = {sv: Math.round(s.value * 10000) / 10000, sat: Math.round(s.startTime), sn: performance.interactionCount || 0, stab: short(currentresulttab(), 24),
+        sy: src ? Math.round(src.currentRect.y - src.previousRect.y) : 0, stag: t.tag, sid: t.id, sclasses: t.classes};
+    }); } catch(x) {} };
     var send = function() { try {
       obs.forEach(function(o) { o[1](o[0].takeRecords ? {getEntries: o[0].takeRecords.bind(o[0])} : {getEntries: function() { return []; }}); });
       var n = performance.interactionCount || (idmax ? Math.round((idmax - idmin) / 7) + 1 : 0);
@@ -11169,8 +11182,8 @@ function sendvisit() {
       var sig = (worst ? worst.dur : 0)+'|'+inp+'|'+cls.toFixed(4);
       if((!worst && cls < 0.0001) || sig == sentsig) return;
       sentsig = sig;
-      var r = Object.assign({v: 1, seq: ++seq, pid: pid, ver: String(ootvversion).slice(0, 12), phone: narrowscreen(), mem: navigator.deviceMemory,
-        cpu: navigator.hardwareConcurrency, n: n, inp: Math.round(inp), cls: Math.round(cls * 10000) / 10000}, worst || {}, wframe ? frameinfo(wframe) : {});
+      var r = Object.assign({v: 2, seq: ++seq, pid: pid, ver: String(ootvversion).slice(0, 12), phone: narrowscreen(), mem: navigator.deviceMemory,
+        cpu: navigator.hardwareConcurrency, n: n, inp: Math.round(inp), cls: Math.round(cls * 10000) / 10000, clsw: Math.round(clsw * 10000) / 10000}, big || {}, worst || {}, wframe ? frameinfo(wframe) : {});
       delete r.start; delete r.iid;
       navigator.sendBeacon(apiuri + '/vitals', JSON.stringify(r));
     } catch(x) {} };
