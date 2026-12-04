@@ -158,7 +158,7 @@
 <input type="hidden" id="lastlistid" />
 <input type="hidden" id="lastcardid" />
 <input type="hidden" id="lastprintid" />
-<form id="searchform" method="POST" onsubmit="dosearch(); return false;" action="">
+<form id="searchform" method="POST" onsubmit="dosearchform(); return false;" action="">
 <dl>
 <dt class="notadvanced"></dt><dd class="searchbutton notadvanced"><span class="button gray" id="advancedbutton" onclick="showadvancedsearch(true);">Advanced</span></dd>
 <dt class="advanced"></dt><dd class="searchbutton advanced"><span class="button gray" id="basicbutton" onclick="showadvancedsearch(false);">Basic</span></dd>
@@ -171,7 +171,7 @@
 </dl>
 <div id="searchbottom">
 <span class="gameinfo-gameshort"></span> <span class="gameinfo-gamelogo15"></span><br />
-<span class="button gray" id="dosearchbutton" onclick="dosearch();">Search<span class="iiconic iyellow"><svg class="feather"><use xlink:href="res/feather-sprite.svg#loader"></svg></span></span>
+<span class="button gray" id="dosearchbutton" onclick="dosearchform();">Search<span class="iiconic iyellow"><svg class="feather"><use xlink:href="res/feather-sprite.svg#loader"></svg></span></span>
 <span class="button gray artphotobutton" style="display: none;" onclick="photochooser();" aria-label="From a photo or picture: find the card, or find the artist" data-balloon-pos="up">Photo<span class="iiconic iyellow"><svg class="feather"><use xlink:href="res/feather-sprite.svg#camera"></svg></span></span>
 <span class="helpq" data-help="searching#form" aria-label="Help: the search form">?</span>
 <div id="savedsearches"></div>
