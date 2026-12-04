@@ -895,6 +895,11 @@ Input: POST JSON `{uid, action, ...}`
   * `field: 'removeemail'`: `email`, not the last one; the address gets the `removed` notice
 * `auditlog` `{from, to, admin?, target?, limit?}`: days `YYYY-MM-DD` (UTC, at most 31), by admin uid or target
   (`list#<id>`, `user#<uid>`) → `{rows, more}`, newest first (default 500, max 2000).
+* `listmove` `{to, listids: [...]}` or `{to, from, game?}` (every list `from` owns, in `game`), at most 500, `folder?`
+  (refiles them; `''` clears it, left out keeps it): gives the lists to account `to`. Each list is audited (`list-move`,
+  `old`/`new` owner uid) before its write, which is conditional on the owner just read. `trade` comes off; `modified`,
+  `public` and an unlisted list's code stay. → `{moved: [listid], skipped: [{listid, reason}], to: {uid, ...}}`
+  (reasons: `no such list`, `already theirs`, `owner changed while moving`).
 
 Data: DynamoDB `oracle-all-auditlog` (ootv-search `lib/auditlog.js`, `infrastructure/create-auditlog-table.sh`).
 Row: `{day, id, time, admin, adminname, action, target, result, game, owner, field, old, new, cards, cardsmore,
