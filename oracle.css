@@ -1611,8 +1611,10 @@ table.liststatstable td.liststatsbar {
     background-size: var(--bar) 33.3%;
     background-position: left center;
 }
+/* fixed decimals (shown) and same-width digits: an average changing doesn't move the ones after it */
 span.liststatsavg {
     display: inline-block;
+    font-variant-numeric: tabular-nums;
     margin-right: .8em;
     white-space: nowrap;
 }
