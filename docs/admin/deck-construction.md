@@ -1,6 +1,6 @@
 # Deck construction rules
 
-Last updated: 2026-11-11 (a `(...)` title ending is part of the card's name; `countsas` on 11 versions and souls); 2026-11-04 (the Active Lists bar shows the check live: a green or red #, a legality shield); 2026-11-02 (a deck with no Legality uses the arc it's inferred as; a card's `legality`: Isawa Osugi, Oni no Kamu; `countsas` keeps Hida Yakamo (Oni) apart from the Hero; `cap` on any rule, a deck's "cards can't change it" boxes; decks with their own rules are marked); 2026-10-31 (Emperor Extended; a card not legal in the deck's format breaks its construction; an admin's edit saves the summary too); 2026-10-30 (the Special legality; `titles`: Eternal Victory Dojo); 2026-10-29 (the check moved to the list header; Strength Remains, Forgotten Legacy; `cap`: BigDeck 80/80 and Modern 50/50 hold every card to one copy; `add`: Coastal Lane, Hato-gurama)
+Last updated: 2026-12-03 (Kyuden Bayushi: two different Winds); 2026-11-11 (a `(...)` title ending is part of the card's name; `countsas` on 11 versions and souls); 2026-11-04 (the Active Lists bar shows the check live: a green or red #, a legality shield); 2026-11-02 (a deck with no Legality uses the arc it's inferred as; a card's `legality`: Isawa Osugi, Oni no Kamu; `countsas` keeps Hida Yakamo (Oni) apart from the Hero; `cap` on any rule, a deck's "cards can't change it" boxes; decks with their own rules are marked); 2026-10-31 (Emperor Extended; a card not legal in the deck's format breaks its construction; an admin's edit saves the summary too); 2026-10-30 (the Special legality; `titles`: Eternal Victory Dojo); 2026-10-29 (the check moved to the list header; Strength Remains, Forgotten Legacy; `cap`: BigDeck 80/80 and Modern 50/50 hold every card to one copy; `add`: Coastal Lane, Hato-gurama)
 
 A soft check of a deck as a whole: deck sizes, copy limits, Pre-Game limits, and every card being legal in the
 deck's Legality. The result shows at the
@@ -165,6 +165,11 @@ Forgotten Legacy ("You must have at least 16 Holdings in your deck construction"
 `{"rules": {"legacyholdings": {"order": 7, "label": "Holdings (Forgotten Legacy)", "check": "type", "deck": "Dynasty", "type": "Holding", "min": 16}}}`.
 It sets a number rather than adding one, so more copies still mean 16. Only Dynasty Holdings count (the user,
 2026-10-29), so a Celestial deck's Pre-Game Border Keep and Bamboo Harvesters don't.
+Kyuden Bayushi 4634 ("You may begin the game controlling two different Winds") takes Winds out of the one-per-type
+Pre-Game rule and adds two of its own: at most two Winds, and no two copies of one Wind (Winds aren't keyworded Unique):
+`{"rules": {"pregametypes": {"except": ["Holding", "Wind"]}, "kbwinds": {"order": 1, "label": "Winds (Kyuden Bayushi)", "check": "type", "deck": "Pre-Game", "type": "Wind", "max": 2}, "kbwindsdiff": {"order": 1, "label": "Different Winds (Kyuden Bayushi)", "check": "copies", "when": {"type": "^Wind$"}, "max": 1}}}`.
+`except` replaces the game's list, so it names Holding again. Written 2026-12-03; the 44 decks holding it were
+rechecked (5 lost a wrong Illegal mark).
 Eternal Victory Dojo ("Your deck may include four copies each of one or two non-Unique Strategies with Battle abilities"):
 `{"rules": {"battlestrategy4": {"label": "Battle Strategies (Eternal Victory Dojo)", "check": "copies", "when": {"type": "^Strategy$", "text": "Battle(/[A-Za-z]+)?(, :[A-Za-z0-9*]+:)?\\s*:"}, "max": 4, "titles": 2}}}`.
 A third title at four is a problem; any number at three is fine. `when` reads the card's own `text` when the check runs
