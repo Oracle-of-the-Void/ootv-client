@@ -4258,6 +4258,14 @@ function renderlist(list,switchview=true,listoutput=null) {
 // from is for continuing and getting more entries from a query
 var searchdrawcount = 0;      // counts dosearch calls: a split redraw (below) gives way to a later one
 var searchdrawsplit = false;  // true while a view or size button's activatetemplate calls dosearch
+// The search form's button and Enter. Searching again for what's already loaded (the same form, maybe pages of it scrolled
+// through) drew every loaded card inside the tap: 96 ms for 50 cards on a phone at 10x CPU, 690 ms for 550, and one real
+// phone reported 2.9 s (2026-12-01). Nothing waits for these rows, so they go in from the top in pieces, as a new search's do
+var searchdrawform = false;
+function dosearchform() {
+  searchdrawform = true;
+  try { return dosearch(); } finally { searchdrawform = false; }
+}
 function dosearch(from=0,forcedata=false,skipload=false) {
   searchdrawcount++;
   mobilesearchtoggle(false); // narrow screens: close the search panel to show the results
@@ -4343,7 +4351,15 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 	  // screenful after the next paint (this task has the menubar's and url's work), the rest after the paints after (INP). The card view keeps its card when it came from
 	  // this search: it's not a new search (defaultcard was a ~40-90 ms task after every view button's redraw). Everyone
 	  // else gets the results drawn before dosearch returns, as ever
-	  if(searchdrawsplit && from == 0 && drawlaterok()) {
+	  if(searchdrawform && from == 0 && !drawlaterok()) {
+	    $('#resultsearch .more').remove();
+	    // scrolled down: back to the top, where a new search's answer lands
+	    [document.scrollingElement, $('.ui-layout-center')[0], $('#maincontent')[0]].forEach(function(el) { if(el) { el.scrollTop = 0; } });
+	  }
+	  if((searchdrawsplit || searchdrawform) && from == 0 && drawlaterok()) {
+	    // no next page asked for (a scroll, on phones any scroll: scrollcheck) while the rows are redrawn: its dosearch would
+	    // stop the pieces before the first one. The last piece puts the link back
+	    $('#resultsearch .more').remove();
 	    var cardshown = $('#lastcardid').val() && $('#lastcardid').data('qs') == qs;
 	    searchdrawpieces(qs, datarequest, searchcache[database]['querydata'][qs].slice(), function() {
 	      dosearchpostcallback(qs, true);
@@ -4391,9 +4407,14 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 	  // qs: stringy search query for caching info
 	  // database: global database
 	  // searchcache: global searchcache structure
+	  if(from > 0) { searchpageloading = qs; }
 	  $.ajax({
 	    type: 'POST',
 	    url: apiuri+"/search",
+	    beforeSend: function(xhr) {
+		    // answered (before success and error run: they draw the "more" link)
+		    xhr.always(function() { if(from > 0 && searchpageloading == qs) { searchpageloading = null; } });
+	    },
 	    contentType: 'application/json',
 	    dataType: 'json',
 	    responseType: 'application/json',
@@ -4423,6 +4444,17 @@ function dosearch(from=0,forcedata=false,skipload=false) {
 				      }
 				      dosearchpostcallback(qs, true);
 				      defaultcard(qs);
+			      });
+			      return;
+		      }
+		      if(from > 0 && searchpieces && searchpieces.qs == qs && !searchpieces.stale()) {
+			      // a next page asked for before this search's rows began to be redrawn in pieces: its cards join the
+			      // pieces' queue (appended here they landed among rows still to come, with a second "more" link)
+			      $(".moreloading").remove();
+			      dataret.forEach(function(dataitem) {
+				      searchcache[database]['querydata'][qs].push(dataitem.cardid);
+				      cache_card(dataitem);
+				      searchpieces.ids.push(dataitem.cardid);
 			      });
 			      return;
 		      }
@@ -8527,7 +8559,10 @@ function dosearchpostcallback(qs, rowslater=false) {
 }
 // the "more" link (or the note that the API stops there) after the last row; before: html that goes in with it
 function searchmorelink(qs, before='') {
-    if(searchcache[database]['querydata'][qs].length < searchpageable(qs)) {
+    if(searchpageloading == qs) {
+	// the next page is on its way (asked for before a redraw in pieces): its answer adds the rows and the link
+	$("#resultsearch").append(before+searcherror['moreloading']);
+    } else if(searchcache[database]['querydata'][qs].length < searchpageable(qs)) {
 	$("#resultsearch").append(before+'<a href="" onclick="scrollforceload(); return false;">'+searcherror['more']+'</a>');
     } else if(searchcache[database]['querytotal'][qs] > searchwindow) {
 	$("#resultsearch").append(before+searcherror['window']);
@@ -8548,6 +8583,8 @@ function searchmorelink(qs, before='') {
 // Only for paths where nothing waits for the rows (a fresh answer, a view button's redraw: see dosearch). Gives way to
 // any later dosearch and to a game switch; the "more" link goes in after the last row.
 var SEARCHPIECE = 8;
+var searchpieces = null;
+var searchpageloading = null;   // the search (qs) whose next page is being fetched
 // the next piece goes in 20 ms after the paint: a tap's touchend and then its click reach the page one after the other
 // (the browser waits for the touchend's listeners before it makes the click), and with the pieces straight after each
 // paint the click waited behind several of them: a card tapped 150-400 ms after the Detailed button, delay ~220 ms at
@@ -8556,6 +8593,7 @@ var searchpiecelater = function(fn) { afterpaint(function() { setTimeout(fn, 20)
 function searchdrawpieces(qs, datarequest, ids, first, wait=false) {
     var game = database, drawing = searchdrawcount, area = $('#resultsearch')[0], at = 0, firstdone = false, carry = '';
     var stale = function() { return searchdrawcount != drawing || database != game; };   // a later search or redraw draws instead
+    searchpieces = {qs: qs, ids: ids, stale: stale};   // until the last piece: a next page's answer adds to ids (dosearch)
     var piece = function(n) {
 	var html = carry + rendercards(ids.slice(at, at + n).map(cache_card_fetch), datarequest, qs);
 	// the white space a piece ends with goes in with the next one (or the "more" link): Chrome counted the last white
@@ -8583,10 +8621,9 @@ function searchdrawpieces(qs, datarequest, ids, first, wait=false) {
 		piece(SEARCHPIECE);
 		rest();
 	    });
-	} else if(!$('.error').length) {
-	    searchmorelink(qs, carry);
 	} else {
-	    $(area).append(carry);
+	    searchpieces = null;
+	    if(!$('.error').length) { searchmorelink(qs, carry); } else { $(area).append(carry); }
 	}
     };
     // enough for the screen and half again: 4 cards, then as many more as their height says are missing, measured again
