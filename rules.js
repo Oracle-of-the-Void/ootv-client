@@ -169,7 +169,7 @@ $(document).on('click', '.rulesshelftabs button.rulesshelftab', function() {
 // its own bar, offering only the values its books have; the choice is kept per game and shelf in this browser.
 var RULESMULTIARC = 'Multi-Arc';   // formats spanning arcs: both their arc and their type. Their books, and the arc's
                                    // choice in the Arc filter, come last
-var rulesfilter = null;   // {game, shelf, type, arc, tags: [...], sort}
+var rulesfilter = null;   // {game, shelf, type, arc, tags: [...], sort, name}; name (the title box) isn't saved
 // the shelf's order (kept with its filters, not cleared by Clear filters): '' its own (by arc and date: rulessortbooks),
 // 'title' A to Z, 'built' the most recently updated (built, the book's last build or upload) first
 var RULESSORTS = [['', 'Arc'], ['title', 'A–Z'], ['built', 'Recently updated']];
@@ -216,7 +216,8 @@ function rulesfilterbar() {
     return '<button type="button" class="rulespill'+(on ? ' rulespillon' : '')+'" data-kind="'+kind+'" data-value="'+rulesesc(value)+'"'+
       ' aria-pressed="'+(on ? 'true' : 'false')+'">'+rulesesc(label)+'</button>';
   };
-  var out = '<div class="rulesfilters">';
+  var out = '<div class="rulesfilters">'+
+    '<span class="rulesfiltergroup"><input type="search" class="rulesname" placeholder="Title" aria-label="Filter books by title" value="'+rulesesc(f.name || '')+'"></span>';
   if(v.types.length) {
     out += '<span class="rulesfiltergroup"><span class="rulesfilterlabel">Type</span>'+pill('type', '', 'All', !f.type)+
       v.types.map(function(t) { return pill('type', t, t, f.type == t); }).join('')+'</span>';
@@ -241,9 +242,12 @@ function rulesfilterbar() {
     '<button type="button" class="rulespill rulesfilterclear" hidden>Clear filters <svg class="feather"><use xlink:href="res/feather-sprite.svg#x"></svg></button></div>';
   return out;
 }
+// the title box: every word in the title or subtitle, ignoring case and accents
+function rulesnamefold(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function rulesnamewords() { return rulesnamefold(rulesfilter.name).split(/\s+/).filter(w => w); }
 function rulesfilterpass(b) {
-  var f = rulesfilter;
-  return (!f.type || rulesbooktypes(b).includes(f.type)) && (!f.arc || rulesbookarcs(b).includes(f.arc)) &&
+  var f = rulesfilter, words = rulesnamewords(), text = rulesnamefold((b.title || b.id)+' '+(b.subtitle || ''));
+  return words.every(function(w) { return text.indexOf(w) >= 0; }) && (!f.type || rulesbooktypes(b).includes(f.type)) && (!f.arc || rulesbookarcs(b).includes(f.arc)) &&
     f.tags.every(function(t) { return (b.tags || []).includes(t); });
 }
 $(document).on('click', '.rulesfilters button.rulespill', function() {
@@ -264,13 +268,18 @@ $(document).on('click', '.rulesfilters button.rulespill', function() {
 // Clear filters: every filter back to All, for this shelf
 $(document).on('click', '.rulesfilters button.rulesfilterclear', function() {
   var f = rulesfilterload();
-  f.type = ''; f.arc = ''; f.tags = [];
+  f.type = ''; f.arc = ''; f.tags = []; f.name = '';
+  $('.rulesfilters input.rulesname').val('');
   rulesfiltersave();
   $('.rulesfilters button.rulespill').each(function() {
     var on = $(this).data('kind') == 'type' && String($(this).data('value')) == '';
     $(this).toggleClass('rulespillon', on).attr('aria-pressed', on ? 'true' : 'false');
   });
   $('.rulesfilters select.rulesarc').val('');
+  rulesdrawbooks();
+});
+$(document).on('input', '.rulesfilters input.rulesname', function() {
+  rulesfilterload().name = $(this).val();
   rulesdrawbooks();
 });
 $(document).on('change', '.rulesfilters select.rulessort', function() {
@@ -322,7 +331,7 @@ function rulesdrawbooks() {
   });
   $('#rulesarea .rulesbooks').html(shown ? out : '<p class="rulesnomatch">No books match these filters.</p>');
   $('#rulesarea .rulesfiltercount').text(shown < rulesshelf.books.length ? shown+' of '+rulesshelf.books.length+' books' : '');
-  $('#rulesarea .rulesfilterclear').prop('hidden', !(rulesfilter.type || rulesfilter.arc || rulesfilter.tags.length));
+  $('#rulesarea .rulesfilterclear').prop('hidden', !(rulesfilter.type || rulesfilter.arc || rulesfilter.tags.length || rulesnamewords().length));
 }
 $(document).on('click', 'a.rulesbookcard', function(e) {
   if(e.ctrlKey || e.metaKey || e.shiftKey || e.button) { return; }  // a new tab keeps the link
