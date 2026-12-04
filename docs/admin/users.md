@@ -1,6 +1,6 @@
 # Users (look up and edit accounts)
 
-Last updated 2026-11-14.
+Last updated 2026-12-03.
 
 **Admin → Audit → Users** finds an account and changes it. Site admins only (`*: *`). Every
 search, every account you open and every change goes into the [audit log](admin-editing.md)
@@ -46,3 +46,13 @@ site admin has, and is in the audit log like any [admin edit](admin-editing.md))
 
 Each change is saved only if the account hasn't changed since you opened it; otherwise reload
 it and try again.
+
+## Moving lists to another account
+
+There's no button for it yet: it's the API's `/admin` `listmove` action (see API.md). Give the
+account to move them to and either the lists' ids or the account they come from (all its lists,
+or one game's). Each list keeps its cards, name, notes, folder (unless you give a new one),
+public/unlisted/private setting and last-changed date; it stops being open to trade, so the new
+owner opens it again if they want. Every list moved is a row in the [audit log](admin-editing.md).
+To merge two accounts, move the lists, then move the email addresses (remove from one, add to
+the other).
