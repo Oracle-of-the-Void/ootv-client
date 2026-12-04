@@ -963,6 +963,9 @@ Input: a `text/plain` body holding a JSON object (no preflight), at most 2 KB:
 * lf, sinv, sfn, sdur, sforced: the long animation frame over the tap, its longest script's invoker, function, duration and
   forced style/layout
 * cls: the visit's layout shift total (without recent input)
+* clsw: its worst window of shifts (under 1 s apart, 5 s at most): the figure Google reports as CLS (v 2)
+* sv, sat, sn, sy, stab, stag, sid, sclasses: the biggest single shift (v 2): its value, ms since load, interactions before it
+  (0: during the load), px its largest source moved down, the view on screen, and that source's tag, id and classes
 
 Unknown fields are dropped, numbers clamped, strings cut and stripped, digit runs masked. Writes one CloudWatch log line
 `{"type":"vitals",...}`; no table. Returns 204 (no body), 413 over 2 KB, 400 for anything that isn't a JSON object with

@@ -615,13 +615,22 @@ div#logarea {
   padding-bottom: 3px;
   float: right;
 }
+/* the arrows' own sizes (7x5, 5x7), so they have their room before the image loads: the game chooser grew 7px when its
+   arrow arrived, which on a phone could wrap the view icons a line down and move the whole page (layout shift 0.395,
+   Warlord at 412px, 2026-12-03) */
 span#loginfo:not(:empty)::after, .pullmenu::after {
     content: url("res/menu-tinydown.png");
+    display: inline-block;
+    width: 7px;
+    height: 5px;
     margin-left: .2em;
 }
 .loginfo {display:none;}
 .pullmenuright::after { 
     content: url("res/menu-tinyright.png");
+    display: inline-block;
+    width: 5px;
+    height: 7px;
     margin-left: .2em;
 }
 
