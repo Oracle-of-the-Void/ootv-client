@@ -1,12 +1,12 @@
 // Admin → Audit → Users and Audit log (loaded on first use by loaduseradmin / loadauditlogadmin in oracle.js;
 // docs/admin/users.md, docs/admin/admin-editing.md). POST /admin (ootv-search routes/admin.js), site admins
-// only: usersearch, userget, useredit, auditlog. Answers hold emails and names: never cached, only drawn.
+// only: usersearch, userget, useredit, auditlog, listmove (the list header's move icon: listmovedialog). Answers hold emails and names: never cached, only drawn.
 // Every lookup and edit is itself an audit log row.
 
 var useradminloaded = true;
 var useradmincurrent = null;    // the userget answer drawn now
 var AUDITACTIONS = {'listedit-open': 'Opened a list to edit', 'listedit-save': 'Saved a list', 'user-search': 'Searched users',
-                    'user-view': 'Looked at a user', 'user-edit': 'Edited a user'};
+                    'user-view': 'Looked at a user', 'user-edit': 'Edited a user', 'list-move': 'Moved a list'};
 
 function adminpost(data) {
   return $.ajax({
@@ -213,4 +213,88 @@ function auditdraw(rows) {
         '<a href="" onclick="$(\'#auditadmin\').val('+parseInt(x.admin)+'); $(\'#audittarget\').val(\'\'); auditload(); return false">'+htmlEncode(x.adminname || String(x.admin))+'</a></td><td>'+
         htmlEncode(AUDITACTIONS[x.action] || x.action)+'</td><td>'+audittarget(x.target)+'</td><td>'+htmlEncode(x.result)+'</td><td>'+auditdetail(x)+'</td></tr>';
     }).join('')+'</table>');
+}
+
+// ---- Move a list to another account (the list header's move icon, oracle.js listmoveopen; POST /admin listmove)
+
+var listmoving = null;   // the listid the dialog is for
+function listmovedialog(listid) {
+  var cached = cache_thing("list",listid);
+  var item = cached && cached.list && cached.list.Items[0];
+  if(!item) { return; }
+  listmoving = String(listid);
+  var owner = item.owner == getuid() ? 'you' : (item.ownername || 'another player');
+  modal('Move list to another account',
+    '<div class="listmove"><p><b>'+htmlEncode(item.name || ('List '+listid))+'</b> (id '+htmlEncode(String(listid))+') belongs to '+htmlEncode(owner)+
+    (item.owner && item.owner != getuid() ? ' (uid '+parseInt(item.owner)+')' : '')+'. Find the account to give it to.</p>'+
+    '<p>It keeps its cards, notes, public / unlisted / private setting and dates. It stops being open to trade. '+
+    'The move is in the <a href="" onclick="nomodal(); loadauditlogadmin(\'list#'+htmlEncode(String(listid))+'\'); return false">audit log</a> under your name.</p>'+
+    '<p><input type="text" id="listmoveq" size="34" style="max-width: 100%; box-sizing: border-box;" placeholder="email, uid or name" onkeydown="if(event.key==\'Enter\') listmovesearch();" /> '+
+    '<input type="button" value="Find" onclick="listmovesearch()" /></p>'+
+    '<p><label><input type="checkbox" id="listmovekeepfolder"'+(item.owner == getuid() ? ' checked' : '')+'> Keep its folder</label></p>'+
+    '<div id="listmoveresult"></div><p class="listmovestatus"></p></div>');
+  $('#listmoveq').focus();
+}
+function listmovesearch() {
+  var q = $('#listmoveq').val().trim();
+  if(q.length < 2) { return; }
+  var cached = cache_thing("list",listmoving);
+  var owner = cached && cached.list && cached.list.Items[0] && cached.list.Items[0].owner;
+  $('.listmovestatus').text('Searching...');
+  adminpost({action: 'usersearch', q: q}).done(function(r) {
+    $('.listmovestatus').text('');
+    if(!r.users.length) { $('#listmoveresult').html('<p>No accounts match.</p>'); return; }
+    $('#listmoveresult').html('<table class="loginlog"><tr><th>uid</th><th>Name</th><th>Display name</th><th>Emails</th><th></th></tr>'+
+      r.users.map(function(u) {
+        var uid = parseInt(u.uid);
+        return '<tr><td>'+uid+'</td><td>'+htmlEncode([u.firstname, u.lastname].filter(Boolean).join(' '))+'</td><td>'+
+          htmlEncode(u.displayname || '')+'</td><td>'+htmlEncode((u.emails || [u.email]).filter(Boolean).join(', '))+'</td><td>'+
+          (uid == owner ? 'owner now' : '<button type="button" class="button buttonsmaller" onclick="listmovego('+uid+',this); return false;">Move here</button>')+
+          '</td></tr>';
+      }).join('')+'</table>'+(r.more ? '<p>More match; narrow the search.</p>' : ''));
+  }).fail(function(e) { $('.listmovestatus').html(adminerror(e, 'search')); });
+}
+function listmovego(to, button) {
+  var listid = listmoving;
+  var row = $(button).closest('tr').children('td');
+  var who = row.eq(2).text() || row.eq(1).text() || ('uid '+to);
+  if(!confirm('Give this list to '+who+' (uid '+to+')?')) { return; }
+  var data = {action: 'listmove', to: to, listids: [listid]};
+  if(!$('#listmovekeepfolder').prop('checked')) { data.folder = ''; }
+  $('#listmoveresult button').prop('disabled', true);
+  $('.listmovestatus').text('Moving...');
+  var wasmine = listmine(listid);
+  adminpost(data).done(function(r) {
+    if(!r.moved.length) {
+      $('.listmovestatus').html('<span class="error">Not moved: '+htmlEncode((r.skipped[0] && r.skipped[0].reason) || 'unknown')+'</span>');
+      $('#listmoveresult button').prop('disabled', false);
+      return;
+    }
+    $('.listmovestatus').text('Moved.');
+    listmoved(listid, wasmine, to == getuid());
+    setTimeout(nomodal, 800);
+  }).fail(function(e) {
+    $('.listmovestatus').html(adminerror(e, 'move it'));
+    $('#listmoveresult button').prop('disabled', false);
+  });
+}
+// after a move: out of (or into) your directory, off the active lists, and the list read again with its new owner
+function listmoved(listid, wasmine, nowmine) {
+  if(activelists.indexOf(listid) > -1) {
+    deactivatelist(listid);
+  }
+  var dir = cache_thing("list","data");
+  if(wasmine && dir && dir.lists) {
+    listdirnote(listid);
+    dir.lists.Items = dir.lists.Items.filter(function(l) { return l.listid != listid; });
+    cache_thing("list","data",dir);
+    $("#listitem_"+listid).remove();
+  }
+  cache_thing("list",listid,null,true);
+  if(wasmine || nowmine) {
+    listinfo();   // the directory, read again
+  }
+  if($("#lastlistid").val() == listid) {
+    listinfo(listid);
+  }
 }
