@@ -7,7 +7,7 @@ the Five Rings, **Newsletters**. The site remembers the shelf you were on.
 ## Rulebooks {#shelf}
 
 The rulebooks, FAQs and rules sheets, in order of release. The bar above them narrows the shelf
-by type (complete rules, learn to play, addendum, special formats, other ways to play, floor
+by title (type any words of it in the **Title** box), by type (complete rules, learn to play, addendum, special formats, other ways to play, floor
 rules, rulings), by tag (such as **Base set** or **Last complete rules in arc**), and by arc. **Sort**
 puts the shelf in arc order (the default; by date on shelves without arcs), A–Z by title, or
 **Recently updated** first (with the date each book was last updated). The
