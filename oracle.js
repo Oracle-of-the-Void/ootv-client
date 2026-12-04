@@ -5330,13 +5330,19 @@ function cardslegalstore(key, r) {
 }
 var listsummaryheld = {}; // listid: the summary from the last liststats, buildbad from the rules alone
 var listbuildinferred = {}; // listid: from the last liststats, the deck's check in a format it's inferred as
+// listid: {format, r}, the answer its line last showed. An edit (a copy more or fewer, a card in or out) asks
+// /cardslegal again, and every edit redraws the header: the last answer stays on the line until the new one lands,
+// where "checking..." then the formats again made the header grow and pushed the cards down with each + or - (the
+// user, 2026-12-03)
+var liststatslegallast = {};
 function liststatslegal() {
     $(".liststatslegal[data-cardids]").each(function() {
 	var el = $(this), ids = el.attr('data-cardids'), format = el.attr('data-format') || '';
 	var name = el.attr('data-name') || '', fate = el.attr('data-fate'), dynasty = el.attr('data-dynasty');
 	var key = format+'|'+(format ? '' : name+'|'+fate+'|'+dynasty+'|')+ids, listid = el.attr('data-listid'), held = listsummaryheld[listid];
-	var show = function(r) {
+	var show = function(r, waiting) {
 	    var bad = el.siblings('.liststatsillegal');
+	    if(!waiting) { liststatslegallast[listid] = {"format": format, "r": r}; }
 	    var illegal = !!(r.illegal && r.illegal.length);
 	    var buildbad = !!(held && held.buildbad);
 	    // no legality, but the listing infers an arc: that arc's rules (only arcs: the user, 2026-11-02)
@@ -5350,7 +5356,7 @@ function liststatslegal() {
 	    el.siblings('.liststatsflag').toggle(buildbad || illegal);
 	    el.siblings('.liststatsbuildok').toggle(!illegal);
 	    // an answer that lands after a newer draw leaves that draw's summary alone
-	    if(held && listsummaryheld[listid] === held) {
+	    if(!waiting && held && listsummaryheld[listid] === held) {
 		listsummarysave(listid, $.extend({}, held, {"buildbad": buildbad || illegal}));
 	    }
 	    if(illegal) {
@@ -5372,6 +5378,8 @@ function liststatslegal() {
 	    show(liststatslegalcache[key]);
 	    return;
 	}
+	var last = liststatslegallast[listid];
+	if(last && last.format == format) { show(last.r, true); }
 	var data = {table: database, cardids: ids};
 	if(format) { data.format = format; } else { data.name = name; data.fatecount = fate; data.dynastycount = dynasty; }
 	$.ajax({url: apiuri+'/cardslegal', type: 'POST', data: data, dataType: 'json',
