@@ -5059,6 +5059,7 @@ function deckstatvalue(card, f, ctx) {
 // liststatsdeckshare of its copies have (Focus on the Fate deck), since there it's a mix of types.
 // With a deck context (deckcontext), a card's value is the one it has in that deck (deckstatvalue). sum is the
 // working for the hover, one copies*value term per card in list order: "3*3 + 2*2 + 1*4".
+// shown is avg with one fixed decimal (8.0, not 8), so the row keeps its width when the average changes.
 function liststatsavgs(cards, fields, most, ctx) {
     var copies = cards.reduce(function(t,c) { return t + c.qty; }, 0);
     var out = [];
@@ -5083,6 +5084,7 @@ function liststatsavgs(cards, fields, most, ctx) {
 	if(n > 0 && (!most || n >= copies*liststatsdeckshare)) {
 	    var l = labels[database] || {};
 	    out.push({"field": f, "label": l['tag'+f] || f, "short": l['short'+f] || f, "avg": liststatsround(sum/n),
+		      "shown": liststatsround(sum/n).toFixed(1),
 		      "copies": n, "skipped": has-n, "deckvalued": deckvalued,
 		      "sum": terms.length > 1 ? '('+terms.join(' + ')+')' : terms[0]});
 	}
@@ -5099,6 +5101,7 @@ function liststatsgoldcost(decks, cards, fields, ctx) {
     if(!dynasty || !fate || fields.indexOf('production') < 0 || fields.indexOf('cost') < 0) {
 	return;
     }
+    // shown: the value with a fixed number of decimals (1.40, not 1.4), so the line keeps its width as the list changes
     var round2 = function(n) { return Math.round(n*100)/100; };
     var total = 0, terms = [];
     cards.forEach(function(c) {
@@ -5110,7 +5113,7 @@ function liststatsgoldcost(decks, cards, fields, ctx) {
 	}
     });
     var gp = total/dynasty.copies;
-    pregame.avgs.push({"short": "Deck GP", "avg": round2(gp), "title": "Deck Gold Production: the Gold all the deck's cards produce, "+
+    pregame.avgs.push({"short": "Deck GP", "avg": round2(gp), "shown": round2(gp).toFixed(2), "title": "Deck Gold Production: the Gold all the deck's cards produce, "+
 	"per Dynasty card. "+(terms.length > 1 ? '('+terms.join(' + ')+')' : (terms[0] || '0'))+" = "+total+" Gold, divided by "+
 	dynasty.copies+" Dynasty cards = "+round2(gp)+". It counts the Stronghold, Holdings, Personalities and Sensei, negatives too: "+
 	"Gold from Pre-Game or Fate cards raises it a little, but the Dynasty deck is what counts."});
@@ -5121,12 +5124,12 @@ function liststatsgoldcost(decks, cards, fields, ctx) {
 	}
 	// cards that cost nothing on average (an L5R Fate deck of 0-cost Strategies): any Gold pays for them
 	if(!avg.avg) {
-	    d.avgs.push({"short": "GC", "avg": "\u221e", "title": "Gold:Cost ratio of the "+d.name+" deck: how well the deck's "+
+	    d.avgs.push({"short": "GC", "avg": "\u221e", "shown": "\u221e", "title": "Gold:Cost ratio of the "+d.name+" deck: how well the deck's "+
 		"Gold pays for these cards. Higher is better. The "+d.name+" cards' average Gold Cost is 0 (of "+avg.copies+" cards"+
 		(avg.skipped ? ", "+avg.skipped+" with no number left out" : "")+"), so the deck's Gold always covers them: no limit."});
 	    return;
 	}
-	d.avgs.push({"short": "GC", "avg": round2(gp/avg.avg), "title": "Gold:Cost ratio of the "+d.name+" deck: how well the deck's "+
+	d.avgs.push({"short": "GC", "avg": round2(gp/avg.avg), "shown": round2(gp/avg.avg).toFixed(2), "title": "Gold:Cost ratio of the "+d.name+" deck: how well the deck's "+
 	    "Gold pays for these cards. Higher is better. Deck GP "+round2(gp)+" (Gold produced per Dynasty card, on the Pre-Game "+
 	    "line) divided by the "+d.name+" cards' average Gold Cost "+avg.avg+" (of "+avg.copies+" cards"+
 	    (avg.skipped ? ", "+avg.skipped+" with no number left out" : "")+") = "+round2(gp/avg.avg)+"."});
