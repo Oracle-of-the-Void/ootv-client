@@ -1,6 +1,6 @@
 # Bookshelf (rulebooks, newsletters)
 
-Last updated: 2026-12-06 (Three Dynasties Comprehensive Rules 0.7: Appendix C, the icons on Three Dynasties cards; heading icons and clan mons); 2026-11-27 (Three Dynasties Comprehensive Rules 0.5 and 0.6: the datasheet's sections of 30 October to 15 November); 2026-11-17 (shelf Sort: A–Z, Recently updated); 2026-11-13 (Three Dynasties Comprehensive Rules 0.3: retired Onyx keywords removed); 2026-11-04 (Mythos shelf); 2026-11-02 (20F Comprehensive Rules without The New Order as an update; glossary Control link; Onyx/ShE and Three Dynasties 0.2)
+Last updated: 2026-12-06 (Three Dynasties Comprehensive Rules 0.7: Appendix C, the icons on Three Dynasties cards; heading icons and clan mons); 2026-11-27 (Three Dynasties Comprehensive Rules 0.5 and 0.6: the datasheet's sections of 30 October to 15 November); 2026-11-17 (shelf Sort: A–Z, Recently updated); 2026-11-13 (Three Dynasties Comprehensive Rules 0.3: retired Onyx keywords removed); 2026-11-04 (Mythos shelf); 2026-11-02 (20F Comprehensive Rules without The New Order as an update; glossary Control link; Onyx/ShE and Three Dynasties 0.2); 2026-11-01 (Ivory Comprehensive Rules: The New Order only); 2026-10-31 (7th Sea: Five Sails shelf)
 
 The **Bookshelf** button in the menubar (the open book; the Rules section until 2026-10-23) opens the
 game's shelves of books, a tab each when there's more than one: **Rulebooks** (every game) and, for
