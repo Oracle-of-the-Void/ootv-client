@@ -1,6 +1,6 @@
 # Bookshelf (rulebooks, newsletters)
 
-Last updated: 2026-12-06 (Three Dynasties Comprehensive Rules 0.7: Appendix C, the icons on Three Dynasties cards); 2026-11-27 (Three Dynasties Comprehensive Rules 0.5 and 0.6: the datasheet's sections of 30 October to 15 November); 2026-11-17 (shelf Sort: A–Z, Recently updated); 2026-11-13 (Three Dynasties Comprehensive Rules 0.3: retired Onyx keywords removed); 2026-11-04 (Mythos shelf); 2026-11-02 (20F Comprehensive Rules without The New Order as an update; glossary Control link; Onyx/ShE and Three Dynasties 0.2); 2026-11-01 (Ivory Comprehensive Rules: The New Order only); 2026-10-31 (7th Sea: Five Sails shelf)
+Last updated: 2026-12-06 (Three Dynasties Comprehensive Rules 0.7: Appendix C, the icons on Three Dynasties cards; heading icons and clan mons); 2026-11-27 (Three Dynasties Comprehensive Rules 0.5 and 0.6: the datasheet's sections of 30 October to 15 November); 2026-11-17 (shelf Sort: A–Z, Recently updated); 2026-11-13 (Three Dynasties Comprehensive Rules 0.3: retired Onyx keywords removed); 2026-11-04 (Mythos shelf); 2026-11-02 (20F Comprehensive Rules without The New Order as an update; glossary Control link; Onyx/ShE and Three Dynasties 0.2); 2026-11-01 (Ivory Comprehensive Rules: The New Order only); 2026-10-31 (7th Sea: Five Sails shelf)
 
 The **Bookshelf** button in the menubar (the open book; the Rules section until 2026-10-23) opens the
 game's shelves of books, a tab each when there's more than one: **Rulebooks** (every game) and, for
@@ -512,7 +512,9 @@ From kempy's rulebook collection (ootv-games `game-l5r/kempy-l5rrules/Rulebooks`
   (JUDGEMENT.md K1b); the starting player is still the one with the highest Family Honor. Version 0.7 (2026-12-06) adds
   Appendix C: every icon printed on a Three Dynasties card (iconized keywords in both forms, attack icons, Favor, bow, Gold),
   found by the site's own card-text icon rules, each group linking to where the book explains it; Pearl is on no 3D card
-  (JUDGEMENT.md I1). 98 pages.
+  (JUDGEMENT.md I1). The same day the 3D book got icons after the headings of what each icon is (Costs, The Favor Icon,
+  glossary Fear, Imperial Favor, ...) and the site's clan mons beside each legal Clan Alignment and each Clan in Appendix A
+  (I2, I3; no word changes). 98 pages.
   On the shelf since 2026-10-27 as `three-dynasties-comprehensive-rules` (type Complete, tags Fan Made and **Last complete rules
   in arc**, moved there from the Three Dynasties datasheet), after the datasheet. The tag makes it the Discord /rule bot's Three
   Dynasties book; trait links still go to the datasheet (they list books by id). Build and notes: ootv-import
