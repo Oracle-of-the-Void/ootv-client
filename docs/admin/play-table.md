@@ -1,6 +1,6 @@
 # Play table
 
-Last updated: 2026-12-03 (the layer refactor, ootv-play [#840](https://github.com/Oracle-of-the-Void/ootv-play/pull/840), which also carries #838: card words renamed to one spelling (`target`, `or`/`and`), the scene overlay, table corrections asked by every rule, moments written on their one card, side words apart from seat words, and the one-card config entries moved onto their cards; 1,011 values on 384 cards and 44 on 15 Three Dynasties cards rewritten to the new words before the old ones were dropped; l5r/play version 251 (from 248; 116 paths), `l5r/fields` 192 (from 191) (section at the end); before that Three Dynasties round 2, ootv-play [#838](https://github.com/Oracle-of-the-Void/ootv-play/pull/838), bundles K1–K6 and the `fixes` key, `games/l5r3d.json` only; l5r/play unchanged at 248, `l5r/fields` 191 (section at the end); before that the Three Dynasties rule set, ootv-play [#837](https://github.com/Oracle-of-the-Void/ootv-play/pull/837), its own game file `games/l5r3d.json` on preview, in development; l5r/play unchanged at 248, `l5r/fields` 190 (the `play` description says its card words; section at the end); before that the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
+Last updated: 2026-12-07 (the L5R base, ootv-play [#842](https://github.com/Oracle-of-the-Void/ootv-play/pull/842): Imperial and Three Dynasties are two small patches of one L5R base config with 32 toggles, the other arcs left the L5R config, eleven cards rewritten to its words; l5r/play version 254 (from 251; 104 paths), `l5r/fields` 193 (from 192) (section at the end); before that 2026-12-03, the layer refactor, ootv-play [#840](https://github.com/Oracle-of-the-Void/ootv-play/pull/840), which also carries #838: card words renamed to one spelling (`target`, `or`/`and`), the scene overlay, table corrections asked by every rule, moments written on their one card, side words apart from seat words, and the one-card config entries moved onto their cards; 1,011 values on 384 cards and 44 on 15 Three Dynasties cards rewritten to the new words before the old ones were dropped; l5r/play version 251 (from 248; 116 paths), `l5r/fields` 192 (from 191) (section at the end); before that Three Dynasties round 2, ootv-play [#838](https://github.com/Oracle-of-the-Void/ootv-play/pull/838), bundles K1–K6 and the `fixes` key, `games/l5r3d.json` only; l5r/play unchanged at 248, `l5r/fields` 191 (section at the end); before that the Three Dynasties rule set, ootv-play [#837](https://github.com/Oracle-of-the-Void/ootv-play/pull/837), its own game file `games/l5r3d.json` on preview, in development; l5r/play unchanged at 248, `l5r/fields` 190 (the `play` description says its card words; section at the end); before that the AN and AO rows of Play Engine Asks, ootv-play [#835](https://github.com/Oracle-of-the-Void/ootv-play/pull/835), l5r/play version 248, `l5r/fields` 189 (the `play` description says all of it; section at the end); before that the AJ, AK, AL and AM rows of Play Engine Asks, ootv-play [#834](https://github.com/Oracle-of-the-Void/ootv-play/pull/834), l5r/play version 247, `l5r/fields` 188 (the `play` description says all of it; section at the end); before that the AC, AD, AG and AH rows of Play Engine Asks, ootv-play [#833](https://github.com/Oracle-of-the-Void/ootv-play/pull/833), l5r/play version 246, `l5r/fields` 187; before that 2026-11-26, the Z, AA and AB rows of Play Engine Asks, ootv-play [#832](https://github.com/Oracle-of-the-Void/ootv-play/pull/832), l5r/play version 245, `l5r/fields` 186; before that the Y rows of Play Engine Asks, ootv-play [#826](https://github.com/Oracle-of-the-Void/ootv-play/pull/826) to [#831](https://github.com/Oracle-of-the-Void/ootv-play/pull/831), l5r/play version 244, `l5r/fields` 185 (the `play` description says all of it; section at the end); before that 2026-11-25, the X rows of Play Engine Asks, ootv-play [#815](https://github.com/Oracle-of-the-Void/ootv-play/pull/815) to [#825](https://github.com/Oracle-of-the-Void/ootv-play/pull/825), l5r/play version 243, `l5r/fields` 184 (the `play` description says all of it; section at the end); before that a held rule at a battle binds every player, ootv-play [#814](https://github.com/Oracle-of-the-Void/ootv-play/pull/814), l5r/play version 242 unchanged, `l5r/fields` 183; before that the Play Engine Asks words, subtitles as keywords, ootv-play [#808](https://github.com/Oracle-of-the-Void/ootv-play/pull/808) to [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813), l5r/play version 242, `l5r/fields` 182 (the `play` description says all of it). Config: version 242, `matching.askeywords: [subtitle]` (a card's subtitle counts as one of its keywords in every match: Isawa Tadaka, Seven Thunder fits `keywords: [Seven Thunder]`; [#809](https://github.com/Oracle-of-the-Void/ootv-play/pull/809)) and `matching.askeywordsdrop: [the]` (a leading "the" is dropped too: "the Necromancer" fits `Necromancer`; [#813](https://github.com/Oracle-of-the-Void/ootv-play/pull/813)); the moment `challenged` and the challenge's Answer step `moment {id: challenged, side: challenged}`: heard by the challenged card as the challenge is issued (Kyojin; [#811](https://github.com/Oracle-of-the-Void/ootv-play/pull/811)).
 
 Before that: 2026-11-25 (player triggers, printed values, step points, one waive word, ootv-play [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804) to [#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807), l5r/play version 241, `l5r/fields` 181 (the `play` description says all of it). Config: version 241, the moment `drawshort {drawshort: draw}` (a player should draw a Fate card and can't: Doom of the Dark Lord, [#804](https://github.com/Oracle-of-the-Void/ootv-play/pull/804)), `modifiers.waive.text` for the one general waive word, and `joins[requirement].ignore` empty: a waive is no longer one of the Honor Requirement's own ways past it ([#807](https://github.com/Oracle-of-the-Void/ootv-play/pull/807)).
 
@@ -15,7 +15,7 @@ Before that: 2026-11-23 (the decisions-page changes, ootv-play [#745](https://gi
 The play table (`/play/`, repo `ootv-play`; on preview only so far) plays a game from its table config: the
 zones, the layout rows, setup, card states, counters, the turn's phases and the attack, and the rules that
 change by arc. The live site reads it from the settings (`oracle-all-structure`), item **`<game>/play`**; L5R's
-is `l5r/play`, created 2026-11-03 at version 1, now version 251 (248 before the layer refactor's sync). There's no Admin editor for it yet.
+is `l5r/play`, created 2026-11-03 at version 1, now version 254 (251 before the L5R base's sync). There's no Admin editor for it yet.
 
 ## Where it comes from
 
@@ -144,6 +144,13 @@ is covered too. Undo takes back only your own last move. A **Pass and play** che
 the game. Not a config key: the table's own mode, kept per game in the browser.
 
 ## L5R rules by arc
+
+**Since 2026-12-07 (the L5R base, ootv-play [#842](https://github.com/Oracle-of-the-Void/ootv-play/pull/842)) the
+table plays two rule sets**: Imperial (Clan Wars, the game `l5r`, `l5r/play`) and Three Dynasties (the game `l5r3d`,
+`games/l5r3d.json`, preview only), each offering only its own. Both are small patches of one base (ootv-play
+`games/base/l5r.json`): see "The L5R base" at the end. The other arcs (Samurai, Celestial, Emperor, Ivory, Twenty
+Festivals, Onyx) left the L5R config (`arcrules` and the other `rulesets` are gone from `l5r/play`); each comes back as
+a patch of the base when its turn comes. The table and paragraphs below are how the table played them until then.
 
 From the last complete rulebook of each arc (`ootv-play` `docs/l5r/turn-sequence`). The start screen asks for the
 arc, which filters the deck lists, and the rules, which default to the arc's own; the legacy formats (Legacy,
@@ -2949,3 +2956,43 @@ answered action's `action {target}` (was `aimed`), `target {and: [...]}` (was `a
 
 **Unchanged**: Imperial and LBS games play as before except where a row above says (the seeded test games are identical
 with the cards' new codes); `play.waits` stays a word with no card (Water Dragon is now a Reaction to the turn's start).
+
+## The L5R base (2026-12-07, ootv-play [#842](https://github.com/Oracle-of-the-Void/ootv-play/pull/842), l5r/play version 254, l5r/fields 193)
+
+**One config, two patches.** `games/base/l5r.json` (extending `aeg`) holds everything Imperial and Three Dynasties
+share and every rule one has that the other has no rule against; `games/l5r.json` (Imperial) and `games/l5r3d.json`
+(Three Dynasties) say only what is theirs. `l5r/play` holds Imperial's merged result, as before (no `extends`). Where
+both have a rule but play it differently the base has a **toggle** (a `$toggle` node; each game picks one way, the
+merged item holds only the pick). The 32 toggles, Imperial's pick first, then Three Dynasties': Reaction order
+(after the event's player, a rule's own move from the turn's player / from the turn's player), Cavalry (any unit /
+with units), Engage (no step / an action round), battle resolution (only opposed / the higher total wins), location,
+duel (classic / focus limits), the Pre-Game (the base: in play / Courtesy), turn shape (phases / Action start),
+lobbying (a contest / an action), Fear (the unit's Followers / one card), Open timing, clan cost, Proclaim (paid in
+full / a Reaction), Honor lost (none / ignored), the Imperial Favor (four uses / two), overlaid cards (under /
+removed), the Spell limit (Chi / none), Unique (the table / the player), Tactician (once a battle / a turn), cycling
+(none / first turn), naval (none / Invasion), the ability limit (none / once a turn), Terrains (a second refused / one
+replaces), no second battle, Elite, a bowed leader (unit zero / counts), when dishonor takes effect (at once / end of
+turn), the Dynasty discard (by hand / an ability), and Singular, Loyal, Two-Handed and the Kharmic abilities (off in
+Imperial: Imperial-legal cards carry these keywords from later printings).
+
+**What changed in `l5r/play`** (251 to 254, 104 paths): `reactorder` `{from: "event", else: "turn"}` (was `turns`)
+and `reacting`'s Interrupt and Response words; the battle's action step is Combat, titled "Battle actions" (`also`:
+cards naming either reach it); the attack fights every battlefield, the Attacker picking the order; the game's own made
+battlefield is the Raid (`scenes.attack.make`; Ambush makes its own on its card); `resources.gold.short` gone: a
+payment short of its price is refused (B9; a purchase short of it may still be made by hand as a table correction,
+`purchase.shortfix`); purchases in your own Dynasty Phase (`purchase.when`, `turn`, `paidby`); `actions.state`: a
+bowed card's abilities can't be used, unless the action has the keyword Tireless; `families` read from the title
+printed on the rule set's printing (`printingfields`, `families.from`) and a card's own family field
+(`families.field`, and `family` among the `cardfields`); `overlay.free: "all"`; Gold produced by any card in play
+wherever it lies (`resources.gold.produce.zones {inplay}`); the moment `groupassigned`; new gates, afters, watches,
+turn counts, modifiers and timing words Three Dynasties brought that Imperial has no rule against; `arcrules` and the
+other `rulesets` removed. ootv-claude `pages/play-3d-align/base/CHANGES.md` lists every path.
+
+**Cards rewritten to the base's words** (2026-12-06, ootv-tools `work/field-fixes/3d-play/base-followups/`): Ambush
+(its own battlefield, `open {at: {make: {...}}}`), the keyword Tireless on Bayushi Dozan, Toku, Agasha Nabe, Hida
+Yakamo, Isawa Sze and Quarry (their actions used while bowed), Suspended Terrain (its battle-end bowing only for a unit
+still there), Shinjo Morito Experienced (`play.fields.Imperial {family: ["Morito"]}`: Know the School naming Morito
+reaches him), and in Three Dynasties Bayushi Jurobei and Veiled Menace (the moment `groupassigned`).
+
+**Also**: a second Reaction joining an event's stack after an earlier answer was negated (a second Utter Defeat after
+Nope cancelled the first) now runs the event again under the earlier answers instead of being refused.
