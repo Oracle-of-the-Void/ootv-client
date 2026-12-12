@@ -1,6 +1,6 @@
 # Bookshelf (rulebooks, newsletters)
 
-Last updated: 2026-12-08 (Onyx/ShE CR 0.3, Three Dynasties CR 0.8: no Interrupts or Responses in 3D, exclusive effects before targeting); 2026-12-06 (Three Dynasties Comprehensive Rules 0.7: Appendix C, the icons on Three Dynasties cards; heading icons and clan mons); 2026-11-27 (Three Dynasties Comprehensive Rules 0.5 and 0.6: the datasheet's sections of 30 October to 15 November); 2026-11-17 (shelf Sort: A–Z, Recently updated); 2026-11-13 (Three Dynasties Comprehensive Rules 0.3: retired Onyx keywords removed); 2026-11-04 (Mythos shelf); 2026-11-02 (20F Comprehensive Rules without The New Order as an update; glossary Control link; Onyx/ShE and Three Dynasties 0.2); 2026-11-01 (Ivory Comprehensive Rules: The New Order only); 2026-10-31 (7th Sea: Five Sails shelf)
+Last updated: 2026-12-11 (Onyx/ShE CR 0.6, Three Dynasties CR 0.12: a Favor cost makes an action Political; 3D action-sequence step B points to IV.6.1 and IV.6.2, Independence of effects has one exception); 2026-12-10 (Onyx/ShE CR 0.4 and 0.5, Three Dynasties CR 0.9 to 0.11: end-of-turn drawing and discarding, XI.3.4); 2026-12-08 (Onyx/ShE CR 0.3, Three Dynasties CR 0.8: no Interrupts or Responses in 3D, exclusive effects before targeting); 2026-12-06 (Three Dynasties Comprehensive Rules 0.7: Appendix C, the icons on Three Dynasties cards; heading icons and clan mons); 2026-11-27 (Three Dynasties Comprehensive Rules 0.5 and 0.6: the datasheet's sections of 30 October to 15 November); 2026-11-17 (shelf Sort: A–Z, Recently updated); 2026-11-13 (Three Dynasties Comprehensive Rules 0.3: retired Onyx keywords removed); 2026-11-04 (Mythos shelf); 2026-11-02 (20F Comprehensive Rules without The New Order as an update; glossary Control link; Onyx/ShE and Three Dynasties 0.2); 2026-11-01 (Ivory Comprehensive Rules: The New Order only); 2026-10-31 (7th Sea: Five Sails shelf)
 
 The **Bookshelf** button in the menubar (the open book; the Rules section until 2026-10-23) opens the
 game's shelves of books, a tab each when there's more than one: **Rulebooks** (every game) and, for
@@ -480,7 +480,7 @@ From kempy's rulebook collection (ootv-games `game-l5r/kempy-l5rrules/Rulebooks`
   CR lacked of it is listed as "Corrections to the Twenty Festivals text", in the rulebook's words: Fortifications, Invest, and
   Courtesy (with The New Order's definition of "has Courtesy"). AEG's broken link in glossary Control is repaired in Ivory and 20F,
   listed under each book's corrections. Pages now: Ivory 87, 20F 90, Onyx/ShE 98, Three Dynasties 98.
-- **Comprehensive Rules for Onyx Edition & Shattered Empire** (2026-12-08, Version 0.3 draft: X.1.2 adds that an action’s choice between exclusive effects is made before targeting, from Onyx Lives #rules-questions): a new book, not a rebuild:
+- **Comprehensive Rules for Onyx Edition & Shattered Empire** (2026-12-11, Version 0.6 draft; 0.3, 2026-12-08: X.1.2 adds that an action’s choice between exclusive effects is made before targeting, from Onyx Lives #rules-questions; 0.4 and 0.5, 2026-12-10: XI.3.4's end-of-turn drawing and discarding, from the 20F book; 0.6, 2026-12-11: The Favor Icon says a Favor cost makes an action a Political action, and "printed with the Political keyword"): a new book, not a rebuild:
   the 20F book above (with its rulesheets) plus Onyx Lives' Onyx/ShE Rules Datasheet, applied in the datasheet's own words
   where the 20F rules have each topic, every change marked by a bar and a ◆ linking to a front chapter "Changes from Twenty
   Festivals". The datasheet only applies where it changes something; every other wording change was the user's decision,
@@ -490,7 +490,7 @@ From kempy's rulebook collection (ootv-games `game-l5r/kempy-l5rrules/Rulebooks`
   (Onyx Edition) and Shattered Empire (a list, since 2026-10-27; it went up with Shattered Empire only, when a book's
   arc could be only one). Since 2026-10-28 it is the arcs' "Last complete rules in arc" book (moved from the datasheet,
   the user) and a trait-link source (its glossary, pp. 62–92; the Discord /rule bot answers Onyx/ShE questions from it). Build and notes: ootv-import `rulebooks/COMPREHENSIVE-RULES.md`, "Onyx Edition & Shattered Empire".
-- **Comprehensive Rules for Three Dynasties** (2026-12-08, Version 0.8 draft): the Onyx/ShE book above plus Onyx Lives' Three
+- **Comprehensive Rules for Three Dynasties** (2026-12-11, Version 0.12 draft): the Onyx/ShE book above plus Onyx Lives' Three
   Dynasties Rules Datasheet, with the knock-ons each change needs (some in AEG's own Emperor Edition words: Reactions, constraints
   and effects blocks), every change marked by a bar and a ◆ linking to a front chapter "Changes from Onyx Edition & Shattered
   Empire". Every wording was the user's decision, one by one (record: ootv-games
@@ -516,6 +516,10 @@ From kempy's rulebook collection (ootv-games `game-l5r/kempy-l5rrules/Rulebooks`
   glossary Fear, Imperial Favor, ...) and the site's clan mons beside each legal Clan Alignment and each Clan in Appendix A
   (I2, I3; no word changes). Version 0.8 (2026-12-08) takes Interrupts and Responses out (no Three Dynasties card has
   either; Reactions take their place; JUDGEMENT.md N1–N22) and has the Onyx book’s new X.1.2 clause. 97 pages.
+  Versions 0.9 and 0.10 (2026-12-10) have the Onyx book's XI.3.4 changes. Version 0.11 (2026-12-11): a Favor cost makes an
+  action a Political action (JUDGEMENT.md T9). Version 0.12 (the same day): "printed with the Political keyword" (T10, both
+  now from the Onyx book); action-sequence step B reads "Pays any costs of the action (see IV.6.1 and IV.6.2)." (K13); and
+  Independence of effects has one exception, the targeting one gone (K14).
   On the shelf since 2026-10-27 as `three-dynasties-comprehensive-rules` (type Complete, tags Fan Made and **Last complete rules
   in arc**, moved there from the Three Dynasties datasheet), after the datasheet. The tag makes it the Discord /rule bot's Three
   Dynasties book; trait links still go to the datasheet (they list books by id). Build and notes: ootv-import
