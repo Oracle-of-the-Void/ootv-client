@@ -174,6 +174,8 @@ or tests. The files in this directory are exactly what gets served.
   exception, a count), update the doc and its "Last updated" line in the same piece of work.
   A new doc needs a link in the admin list in `index.html`. Doc-only changes still go through
   a branch → `dev` → PR to `master`, like code.
+- Admin page addresses (`#admin=<page|tab>[,#adminitem=]`, `#admindoc=<name>`; guide `admin-links`): `ADMINPAGES` in `oracle.js`. A new admin page
+  needs its entry there, a `data-adminpage` link in `index.html`, and `adminpage('<page>')` as its loader's first line.
 - The issue index and cache live in the workspace repo, at
   `../ootv-claude/issues/ootv-client/` (`INDEX.md`, `issues.json`), not here. Update them
   there; don't commit issue bookkeeping to this repo. Put `Fixes #N` in the feature
