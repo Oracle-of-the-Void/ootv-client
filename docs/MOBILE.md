@@ -82,9 +82,11 @@ decks, a Detailed image shrunk under ~480px) or a Simple List title (search and 
 image: on hover after 250 ms beside it (mouse, switch `cardpeekmouse`), or after a 500 ms press centered
 over a backdrop until the next tap (touch, `cardpeektouch`). The release after a peek doesn't open the
 card or swipe; Android's long-press menu is blocked. The Detailed file comes from the card's printing
-(`cardpeekfind`), since Dune's files aren't named `_select`/`_details`. WebKit runs it (2026-10-30, synthetic press). **Not checked on real iOS Safari**: the
-image/link callout is turned off with `-webkit-touch-callout` set on the press, which may be too late; if the
-iOS menu or link preview still opens, set it in CSS on `a.deckswipe` and its image instead.
+(`cardpeekfind`), since Dune's files aren't named `_select`/`_details`. WebKit runs it (2026-10-30, synthetic press). On a phone the
+browser's own menu opened over the peek (reported on Discord, 2026-12-18): `-webkit-touch-callout` was set on the press,
+too late for iOS, so since 2026-12-21 `oracle.css` has it off beforehand on `a.deckswipe` and `a.cardpeeklink`, except
+Visual Large's `_details` pictures (no peek there). With the `cardpeektouch` switch off, `html.cardpeekoff`
+(`peektouchapply`) gives the menu back. **Not checked on real iOS Safari yet**: Playwright's WebKit has no callout.
 Card titles on Trades and in Messages (2026-11-17, `a.cardpeeklink` with `data-card` and `data-printing`, from
 `trade.js`) peek the same way; their cards usually aren't cached, so the first hover or press fetches the card
 (`cardpeekfetch`) and the peek shows once it arrives, if the mouse is still there (touch: if the press outlasts the fetch).

@@ -625,6 +625,7 @@ function userinfo() {
 function userinfocallback() {
     var info = cache_thing("user","data");
     showloginfo(info);
+    peektouchapply();
 //    $('#userinfo-id').html("Uid: "+info.oracle[0].uid);
 //    $('#userinfo-email').html(info.oracle[0].emails.join("<br />"));
 //    $('#userinfo-joined').html(info.oracle[0].insert_date);
@@ -6703,7 +6704,7 @@ var gestureswitches = [
   ['dirfolderselect', 'Folder pulldown on each list in the list directory (off: move lists by dragging only)'],
   ['tooltip', "Long-press a button to see its label (touch)"],
   ['cardpeekmouse', 'Hover over a small card image, a Simple List title or a card on Trades or Messages to see the card at Detailed size (mouse)'],
-  ['cardpeektouch', 'Long-press a small card image, a Simple List title or a card on Trades or Messages to see the card at Detailed size (touch; your own lists: the version menu, unless turned off below)'],
+  ['cardpeektouch', 'Long-press a small card image, a Simple List title or a card on Trades or Messages to see the card at Detailed size (touch; off: the browser\'s menu, to save the picture or open a new tab). Your own lists open the version menu instead, unless it\'s turned off below'],
   ['versionmenumouse', "Right-click a card's picture, name or version in your own list to change its version (mouse; off: the browser's menu)"],
   ['versionmenutouch', "Long-press a card's picture, name or version in your own list to change its version (touch; off: long-press shows the card)"],
   ['cardswipetouch', 'Swipe the card view sideways for the previous/next search result (touch)'],
@@ -6794,12 +6795,14 @@ function savegestures(status, g, done) {
     saveallsetting('gestures', g, status, function() {
       status.text("Saved.");
       applyfolderselect();
+      peektouchapply();
       if(done) { done(); }
     });
   } else {
     cache_session("gestures", g || {});
     status.text("Saved in this browser.");
     applyfolderselect();
+    peektouchapply();
     if(done) { done(); }
   }
 }
@@ -6865,6 +6868,11 @@ function gesturetosettings() {
 function applyfolderselect() {
   $('#resultdir').toggleClass('nofolderselect', !gestureon('dirfolderselect'));
 }
+// the cardpeektouch switch: off gives iOS's long-press menu back to card pictures and titles (oracle.css, #cardpeek)
+function peektouchapply() {
+  document.documentElement.classList.toggle('cardpeekoff', !gestureon('cardpeektouch'));
+}
+$(peektouchapply);
 function resetgestures(el) {
   clearTimeout(gesturesavetimer);
   savegestures($(el).siblings('.gesturestatus'), {'seen': Object.keys(gesturefamilies)}, function() {
@@ -8930,7 +8938,7 @@ document.addEventListener('pointerdown', function(e) {
 	return;
     }
     if(img) {
-	img.style.webkitTouchCallout = 'none';   // iOS's image menu
+	img.style.webkitTouchCallout = 'none';   // iOS's image menu; often too late by now, so oracle.css has it off beforehand
     }
     cardpeek.press = {"x": e.clientX, "y": e.clientY, "timer": setTimeout(function() {
 	cardpeek.press.shown = true;
@@ -9568,6 +9576,7 @@ function showview(view) {
 	mobilesearchtoggle(false); // phone search panel would cover the other views
     }
     sidebarfit(view);
+    peektouchapply();
     $('body').toggleClass('viewsearch', view == 'resultsearch'); // phones: shows the Edit search bar
     $('body').toggleClass('viewlist', view == 'resultlist'); // the list's text version button (menubar, phones above the list)
     if(resultviewid() == view) {
