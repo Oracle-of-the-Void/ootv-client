@@ -81,7 +81,8 @@ on Chrome only): a card image drawn smaller than Detailed (search and list rows,
 decks, a Detailed image shrunk under ~480px) or a Simple List title (search and lists) shows the Detailed
 image: on hover after 250 ms beside it (mouse, switch `cardpeekmouse`), or after a 500 ms press centered
 over a backdrop until the next tap (touch, `cardpeektouch`). The release after a peek doesn't open the
-card or swipe; Android's long-press menu is blocked. The Detailed file comes from the card's printing
+card or swipe; Android's long-press menu is blocked for that press, but a second press on the big picture opens the
+browser's menu (save, copy), as on iOS. The Detailed file comes from the card's printing
 (`cardpeekfind`), since Dune's files aren't named `_select`/`_details`. WebKit runs it (2026-10-30, synthetic press). On a phone the
 browser's own menu opened over the peek (reported on Discord, 2026-12-18): `-webkit-touch-callout` was set on the press,
 too late for iOS, so since 2026-12-21 `oracle.css` has it off beforehand on `a.deckswipe` and `a.cardpeeklink`, except
