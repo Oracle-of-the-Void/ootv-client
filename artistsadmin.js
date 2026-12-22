@@ -71,7 +71,7 @@ function artistsshow() {
        ['sigs', 'With signatures ('+count(a => artistssigcount(a))+')']]
         .map(o => '<option value="'+o[0]+'"'+(artistsadmin.only == o[0] ? ' selected' : '')+'>'+o[1]+'</option>').join('')+
       '</select> '+
-      (allowed ? '<input type="button" value="New entry" onclick="artistsform(null);" />' : '')+
+      (allowed ? '<input type="button" value="New entry" onclick="adminitem(\'artists\'); artistsform(null);" />' : '')+
     '</p>'+
     '<table class="fielddescstable artiststable"><thead><tr><th>Credit</th><th>Links</th><th>Note</th></tr></thead><tbody></tbody></table>'+
     '<p id="artistsmore" class="fielddescsnote"></p>'+
@@ -125,6 +125,7 @@ function artistsform(name) {
     return;
   }
   artistsadmin.edit = name;
+  if(a) { adminitem('artists', name); }
   var allowed = artistsallowed();
   var dis = allowed ? '' : ' disabled';
   var aliases = a ? artistsadmin.list.filter(x => x.aliasof == a.name).map(x => x.name) : [];

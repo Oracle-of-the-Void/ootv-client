@@ -53,6 +53,7 @@ function usersearch() {
 }
 
 function userget(uid) {
+  adminitem('users', uid);
   $('#userdetail').text('Loading...');
   adminpost({action: 'userget', target: uid}).done(userdraw)
     .fail(function(e) { $('#userdetail').html(adminerror(e, 'load the user')); });
@@ -179,6 +180,7 @@ function auditlogfor(target) {
 }
 
 function auditload() {
+  adminitem('audit-log', $('#audittarget').val().trim().replace('#','-'));
   var data = {action: 'auditlog', from: $('#auditfrom').val(), to: $('#auditto').val()};
   if($('#auditadmin').val().trim()) { data.admin = $('#auditadmin').val().trim(); }
   else if($('#audittarget').val().trim()) { data.target = $('#audittarget').val().trim(); }
