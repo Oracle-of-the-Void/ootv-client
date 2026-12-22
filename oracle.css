@@ -3657,6 +3657,13 @@ span.dirownrules { font-weight: bold; }
   background: rgba(0,0,0,.6); align-items: center; justify-content: center; }
 #cardpeek.cardpeektouch.cardpeekon { display: flex; }
 #cardpeek.cardpeektouch img { max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+/* iOS's own long-press menu (copy, save, link preview) opened over the peek: it has to be off before the finger lands, so
+   here rather than at the press. Visual Large's Detailed pictures have no peek and keep the menu, as does everything with
+   the Gestures switch off (html.cardpeekoff, peektouchapply in oracle.js) */
+@media (pointer: coarse) {
+  html:not(.cardpeekoff) :is(a.deckswipe, a.cardpeeklink):not(:has(img[src*="_details."])) {
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 /* an open menu stays above the peek and takes clicks (search form pulldowns, the menubar's tapped menus): the
    peek, and on touch its backdrop, go under the menus while one is open */
 body:has(.ts-wrapper.dropdown-active, nav li.menuopen) #cardpeek { z-index: 3; }
