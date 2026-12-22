@@ -81,5 +81,7 @@ Open it in the card editor, remove the `playtest` field and Commit. The editor a
 within a few seconds. Its image keeps its address, and its update history from playtesting becomes
 visible with it.
 
-There's no button to release a whole set: take the field off each card, and register the set. Decks don't change by
-themselves: their owners can make them Public once every card on them is.
+**A whole set: ask Don when you're ready to release it.** There's no button for it, and it isn't done card by card in the
+editor: the field comes off every card together and the set gets registered.
+
+Decks don't change by themselves: their owners can make them Public once every card on them is.
