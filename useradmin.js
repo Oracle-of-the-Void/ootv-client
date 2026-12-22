@@ -93,6 +93,10 @@ function userdraw(r) {
     'Empty takes all permissions away.'+(me ? ' You can\'t take <code>*</code> out of your own <code>*</code> line.' : '')+'</p>'+
     '<textarea id="useredit_groups" rows="4" cols="50">'+htmlEncode(groupstext(u.groups))+'</textarea><br>'+
     '<input type="button" value="Save groups" onclick="usersavegroups()" /> <span class="usereditstatus"></span>'+
+    '<h4>Playtest groups</h4><p class="admineditnote">Which hidden <a href="" onclick="loadadmindoc(\'playtest-cards\'); return false">playtest cards</a> '+
+    'they see. One line per game: <code>l5r: group, group</code>. Not a staff permission. Empty takes it away.</p>'+
+    '<textarea id="useredit_playtest" rows="2" cols="50">'+htmlEncode(groupstext(u.playtest))+'</textarea><br>'+
+    '<input type="button" value="Save playtest groups" onclick="usersaveplaytest()" /> <span class="usereditstatus"></span>'+
     userdeckshtml(r.decks)+
     (logins ? '<h4>Recent sign-ins</h4><table class="loginlog"><tr><th>Time</th><th></th><th>Provider</th><th>IP</th><th></th></tr>'+logins+'</table>' : ''));
 }
@@ -138,6 +142,11 @@ function usersavegroups() {
   var parsed = groupsparse($('#useredit_groups').val());
   if(parsed.error) { $('.usereditstatus').html('<span class="error">'+htmlEncode(parsed.error)+'</span>'); return; }
   useredit({field: 'groups', groups: parsed.groups});
+}
+function usersaveplaytest() {
+  var parsed = groupsparse($('#useredit_playtest').val());
+  if(parsed.error) { $('.usereditstatus').html('<span class="error">'+htmlEncode(parsed.error)+'</span>'); return; }
+  useredit({field: 'playtest', playtest: parsed.groups});
 }
 function userremoveemail(el) {
   var email = $(el).data('email');

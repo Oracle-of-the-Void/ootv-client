@@ -143,6 +143,7 @@ function cardeditknownfields() {
   var structure = cache_thing("structuretemplate",cardedit.db);
   if(structure && structure.template) { add(structure.template,true); }  // its values are placeholders, so no lengths
   if(gamepermission('updateinstance') || gamepermission('update')) { known.card.needsreview = known.card.needsreview || 'array'; known.card.ruling = known.card.ruling || 'array'; known.card.rulingref = known.card.rulingref || 'array'; }
+  if(cardeditallowed()) { known.card.playtest = 'array'; }
   // fields the page derives for display, not stored
   ['formattedtitlelink','setclean','rarityclean','textprinting','textversion','textdiff','updatelogformatted','listquantity','listprinting']
     .forEach(function(k) { delete known.card[k]; delete known.printing[k]; });
@@ -178,7 +179,7 @@ function cardeditrows(scope,keys,obj,known) {
     g.forEach(k => placed[k] = true);
     if(g.length) { groups.push(g); }
   };
-  if(scope == 'card') { take(['needsreview']); }
+  if(scope == 'card') { take(['playtest']); take(['needsreview']); }
   order.forEach(take);
   keys.forEach(k => take([k]));
   var lab = labels[cardedit.db] || {};
@@ -188,7 +189,7 @@ function cardeditrows(scope,keys,obj,known) {
   groups.forEach(function(g) {
     var last = rows[rows.length-1];
     var short = g.every(k => cardeditshort(scope,k,obj[k],known));
-    var single = short && g.length == 1 && g[0] != 'needsreview';
+    var single = short && g.length == 1 && !['needsreview','playtest'].includes(g[0]);
     if(single && last && last.single && last.keys.length < 4 && last.width+width(g[0]) <= 95) {
       last.keys = last.keys.concat(g);
       last.width += width(g[0]);
@@ -218,6 +219,10 @@ function cardeditrender() {
       ' onchange="cardeditview(this.value);" /> '+v[1]+'</label>').join(' ')+'</span>'+
     (cardedit.cardid ? '<span class="button gray buttonsmall cardeditdelcard" onclick="cardeditdeletecard();">Delete card<span class="iiconic inegative"><svg class="feather"><use xlink:href="res/feather-sprite.svg#trash-2"></svg></span></span>' : '')+
     '</div>';
+  if(!cardedit.cardid && c.playtest === undefined && cardedit.view != 'json') {
+    html += '<p class="cardeditnote"><label><input type="checkbox" id="cardeditplaytest" onchange="cardeditplaytest();" /> Playtest card</label>: '+
+      'only its playtest group sees it. Tick this before the first Commit; without it the card is public at once.</p>';
+  }
   if(cardedit.view == 'json') {
     html += '<textarea id="cardeditjson" rows="40">'+htmlEncode(JSON.stringify(c,null,2))+'</textarea>'+
       '<div id="cardeditjsonerror" class="error"></div>';
@@ -255,6 +260,12 @@ function cardeditrender() {
   cardeditzoomfollow();
   if(cardedit.view == 'json' && cardedit.jsonerror) { $('#cardeditjsonerror').text(cardedit.jsonerror); }
   cardeditsummary();
+}
+
+// a new card's Playtest card tick: the field, for the group's name
+function cardeditplaytest() {
+  cardedit.card.playtest = [''];
+  cardeditrender();
 }
 
 // the fields in rows (cardeditrows), each a label with its x, then its values
@@ -373,7 +384,7 @@ function cardeditimages(p,isnew) {
 // values as they are now
 function cardedituploadopen() {
   var p = cardeditprinting();
-  var up = imageuploaddefaults(cardedit.cardid,p.printingid,p);
+  var up = imageuploaddefaults(cardedit.cardid,p.printingid,p,cardedit.card.playtest !== undefined);
   $('#cardeditupload-title').text('Upload image: instance '+p.printingid);
   $('#cardeditupload-content').html('<div class="cardedituploadform">'+
     '<div><input type="file" id="editimagefile" accept="image/png,image/jpeg,image/webp" /></div>'+
@@ -732,6 +743,11 @@ function cardeditplan() {
                            base ? Object.fromEntries(Object.entries(base).filter(e => !cardeditmanaged.includes(e[0]))) : null);
   if(!nonempty(card.title)) { plan.errors.push('The card needs a title.'); }
   if(!nonempty(card.type)) { plan.errors.push('The card needs a type.'); }
+  // a blank playtest field would be dropped, and the card with it made public
+  if(c.playtest !== undefined && (![].concat(c.playtest).length || [].concat(c.playtest).some(g => !/^[a-z0-9-]{1,32}$/.test(String(g))))) {
+    plan.errors.push('playtest: name the playtest group (lowercase letters, digits and -), or remove the field to make the card public.');
+  }
+  plan.release = !!(base && base.playtest !== undefined && c.playtest === undefined);
   var printings = c.printing.map(function(p) {
     var b = base && base.printing.find(q => q.printingid == p.printingid);
     var clean = cardeditclean(p,b);
@@ -887,7 +903,7 @@ function cardeditcommit(sync=true) {
     return;
   }
   if(plan.removed.length) {
-    cardeditconfirm('Remove these?','Committing removes:<ul>'+plan.removed.map(r => '<li>'+htmlEncode(r)+'</li>').join('')+'</ul>Go ahead?',
+    cardeditconfirm(plan.release ? 'Make this card public?' : 'Remove these?',(plan.release ? '<p><b>Without its playtest field, everyone can see this card.</b></p>' : '')+'Committing removes:<ul>'+plan.removed.map(r => '<li>'+htmlEncode(r)+'</li>').join('')+'</ul>Go ahead?',
                     () => cardeditrun(plan));
   } else {
     cardeditrun(plan);
