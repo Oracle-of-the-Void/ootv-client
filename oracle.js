@@ -8976,8 +8976,9 @@ document.addEventListener('touchend', function(e) {
     }
 }, {passive: false, capture: true});
 document.addEventListener('contextmenu', function(e) {
-    if(cardpeek.press || cardpeek.touch) {
-	e.preventDefault();   // Android's long-press image menu would cover it
+    // Android's long-press image menu would cover the peek. A second press, on the peek's own picture, gets it (save, copy)
+    if(cardpeek.press || (cardpeek.touch && !$(e.target).is('#cardpeek img'))) {
+	e.preventDefault();
     }
 }, true);
 // Version menu (the list view, on a list you can edit): a right-click (mouse) or long-press (touch, sharing card
