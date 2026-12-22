@@ -71,7 +71,8 @@ Quicker ways:
 - **Open a card** from a list, then use − and + [under its name](cards.md#lists). The
   [arrows](cards.md#moving) go on to the next card in the list, so you can work down it.
 - **Hover** over a small card picture, or a name in the simple list, to see the card at full
-  size. On a phone, press and hold it; tap to close. On your own lists that press
+  size. On a phone, press and hold it; tap to close, or press and hold
+  the big picture for the phone's own menu (save, copy). On your own lists that press
   [changes a version](#versions) instead: tap the picture in that menu for full size.
 - **Add all to list**, above the search results, adds every card found
   ([more](searching.md#add-all)).
