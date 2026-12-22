@@ -496,8 +496,8 @@ function freshtoken(minleft=0) {
 }
 // Playtest cards (ootv-claude projects/playtest-cards.md; docs/admin/playtest-cards.md): a card with the field `playtest` is
 // hidden from everyone but its groups' members (the user row's playtest: {<game>: [groups]}) and holders of full
-// permission. The API answers them only under /playtest/, with the login; this sends every card request there for such a user,
-// wherever in the code it's made. The server decides what they see: this only picks the door.
+// permission. The API leaves them out of its answers unless the login that comes with the request may see them; this sends
+// the login with every card request of such a user, wherever in the code it's made. The server decides what they see.
 function playtester() {
     var user = cache_thing("user","data");
     var me = user && ("oracle" in user) && user.oracle[0];
@@ -511,7 +511,6 @@ $.ajaxPrefilter(function(opts) {
     if(!/^\/(search|oracle-fetch|attributes)(\?|$)/.test(path) || !playtester()) { return; }
     var token;
     try { token = getidtoken(); } catch(e) { return; }   // signed out: the public answers
-    opts.url = apiuri+'/playtest'+path;
     opts.headers = $.extend({}, opts.headers, {'Authorization': token});
 });
 // an API call answered 401 (the token expired, e.g. the computer slept): refresh the token, or ask the

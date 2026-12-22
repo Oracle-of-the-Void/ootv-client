@@ -45,8 +45,3 @@ Public or Unlisted or opened to trade, and a shared list won't take one.
 Open it in the card editor, remove the `playtest` field and Commit. The editor asks first. It shows in search
 within a few seconds. Its image keeps its address, and its update history from playtesting becomes
 visible with it.
-
-## Only games that are set up
-
-A game needs its own hidden search index first (ootv-dynamo README, "Playtest cards"). Set up: L5R. A
-playtest card in any other game is still hidden, but its playtesters can't search for it either.
