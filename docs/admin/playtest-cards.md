@@ -32,6 +32,9 @@ isn't a staff permission and gives no other rights. They see the cards after rel
    Anyone with an image's address can open it, so the name must not be one that can be guessed.
    **Mass image upload** has a Playtest cards tick that does the same.
 
+**A whole set**: Admin → Data → Set import has a *Playtest group* answer in step 1 that hides every card of the import. See
+[Set import](set-import.md).
+
 It is per card, not per printing. To playtest a change to an existing card, add a separate playtest
 card; the field on the live card would hide it from everyone.
 
@@ -39,6 +42,10 @@ card; the field on the live card would hide it from everyone.
 
 Playtesters put these cards in lists like any other. A list with one on it stays **Private**: it can't be made
 Public or Unlisted or opened to trade, and a shared list won't take one.
+
+## On the play table
+
+The play table doesn't load playtest cards yet: a deck with one opens without it.
 
 ## Releasing one
 

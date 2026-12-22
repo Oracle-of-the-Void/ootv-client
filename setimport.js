@@ -50,7 +50,7 @@ function setimportopen() {
   }
   if(setimp.run) { return; }
   setimp = {db: database, profiles: null, pname: null, params: {}, edited: {}, csv: null, result: null,
-            check: null, plan: null, overrides: {}, job: null, meta: null, run: null};
+            check: null, plan: null, overrides: {}, job: null, meta: null, run: null, playtest: ''};
   $('#setimport').html(
     '<h3>Set import: '+setimpesc(dbinfo[database].name)+'</h3>'+
     '<p>From a spreadsheet (CSV) to cards on the live site. Each step can be redone until Go live; nothing changes a card before Apply. '+
@@ -107,7 +107,7 @@ function setimpopenjob(job) {
     setimp.job = job;
     setimp.meta = m;
     setimp.plan = {job: job, ready: !m.problems.length, problems: m.problems, warnings: m.warnings, infos: m.infos,
-                   counts: m.counts, description: m.description, set: m.set, imagehash: m.imagehash, fromjob: true};
+                   counts: m.counts, description: m.description, set: m.set, imagehash: m.imagehash, playtest: m.playtest || '', fromjob: true};
     setimprenderplan();
     setimprenderbugs();
     setimprenderlive();
@@ -147,6 +147,9 @@ function setimprendersetup() {
             (d.options ? '<datalist id="setimp-o-'+setimpesc(d.name)+'"></datalist>' : '')+
             (d.help ? ' <small>'+setimpesc(d.help)+'</small>' : '')+'</td></tr>';
   });
+  html += '<tr><td><label for="setimp-playtest">Playtest group</label></td><td><input type="text" id="setimp-playtest" size="20" maxlength="32" '+
+          'value="'+setimpesc(setimp.playtest || '')+'" oninput="setimpplaytest(this)" /> <small>only for a set nobody else may see: every card of it '+
+          'is a <a href="" onclick="loadadmindoc(\'playtest-cards\'); return false">playtest card</a> for this group. Empty: public cards</small></td></tr>';
   html += '<tr><td>Spreadsheet (CSV)</td><td><input type="file" id="setimp-csv" accept=".csv,text/csv" onchange="setimpreadcsv(this)" />'+
           (setimp.csv ? ' <small>'+setimpesc(setimp.csv.name)+': '+setimp.csv.rows.length+' rows</small>' : '')+'</td></tr></table>';
   html += '<input type="button" value="Pre-Process Cards" onclick="setimptransform()" /> <span id="setimp-setupstatus"></span>';
@@ -193,6 +196,28 @@ function setimpparam(el, done) {
   setimpdefaults();
 }
 
+// The playtest group for the whole import. The cards already processed were made without it (or for another group), so
+// they and their plan go: a plan from before must not be applied as if it were hidden.
+function setimpplaytest(el) {
+  var v = el.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if(v !== el.value) { el.value = v; }
+  setimp.playtest = v;
+  setimpdefaults();
+  if((setimp.result || setimp.plan) && !setimp.run) {
+    setimp.result = setimp.match = setimp.check = setimp.plan = setimp.job = setimp.meta = null;
+    $('#setimp-preview, #setimp-register, #setimp-images, #setimp-plan, #setimp-bugs, #setimp-live').empty();
+    setimpstatus('setimp-setupstatus', 'The playtest group changed: Pre-Process Cards again.');
+  }
+}
+
+// a playtest set's images open for anyone with their address, so its image stub ends in a random piece (the same one
+// for as long as the page is open)
+function setimpstubsuffix() {
+  if(!setimp.playtest) { return ''; }
+  setimp.stubsuffix = setimp.stubsuffix || '_pt'+randomname();
+  return setimp.stubsuffix;
+}
+
 // defaults follow the other values ({{set|initials}}) until a field is typed into
 function setimpdefaults() {
   var p = setimpprofile();
@@ -200,11 +225,13 @@ function setimpdefaults() {
   // defaults are worked out from the other answers as they'll be used (cleaned)
   var clean = {};
   (p.profile.params || []).forEach(d => { clean[d.name] = setimportetl.cleanparam(setimp.params[d.name], setimportetl.cleankind(d)); });
+  if(!setimp.edited.imagehash) { clean.imagehash = String(clean.imagehash || '').replace(/_pt[a-z0-9]{10}$/, ''); }
   (p.profile.params || []).forEach(function(d) {
     if(setimp.edited[d.name]) { return; }
     var v = d.default === undefined ? '' : setimportetl.render(String(d.default), {params: clean, temp: {}});
-    clean[d.name] = v;
+    clean[d.name] = v;   // without the random piece, so the Sun and Moon code doesn't get it
     v = setimportetl.cleanparam(v, setimportetl.cleankind(d));
+    if(d.name == 'imagehash' && v) { v += setimpstubsuffix(); }
     setimp.params[d.name] = v;
     setimpfield(d, v);
   });
@@ -252,6 +279,7 @@ function setimptransform() {
     setimpstatus('setimp-setupstatus', 'The profile failed: '+setimpesc(e.message), 'error');
     return;
   }
+  setimp.result.playtest = setimp.playtest || '';
   setimp.result.profile = {name: p.name, version: p.version};
   setimp.check = null;
   setimp.plan = null;
@@ -277,10 +305,11 @@ function setimptransform() {
 // duplicate (its card already has this set), unmatched or ambiguous
 function setimpmatch() {
   var r = setimp.result;
-  setimpapi('match', {"params": r.params, "overrides": setimp.overrides,
+  setimpapi('match', {"params": r.params, "playtest": r.playtest, "overrides": setimp.overrides,
                       "cards": r.cards.filter(c => c.card).map(c => ({"file": c.file, "reprint": c.reprint, "card": c.card}))})
     .then(function(m) {
       if(setimp.result !== r) { return; }
+      if(r.playtest && m.playtest !== r.playtest) { throw new Error('the server doesn\'t know playtest imports yet, so these cards would be public'); }
       setimp.match = m;
       setimprenderpreview();
     }).catch(e => setimproots().forEach($root => $root.find('.setimp-matchstatus').html('<span class="error">Couldn\'t check against the live cards: '+setimpesc(setimperr(e))+'</span>')));
@@ -572,7 +601,10 @@ function setimpdownload() {
 
 function setimprenderregister() {
   var pr = setimp.result.params;
-  var html = '<h4>3. The set</h4><p>"'+setimpesc(pr.set)+'": is it on the site already, where it sorts, its arc, '+
+  var html = '<h4>3. The set</h4>'+
+             (setimp.result.playtest ? '<p><b>Playtest set: don\'t register it yet.</b> Registering puts its name in the public set order and arcs. '+
+              'Do it when the cards are released; until then Plan only reminds you.</p>' : '')+
+             '<p>"'+setimpesc(pr.set)+'": is it on the site already, where it sorts, its arc, '+
              (pr.snm !== undefined ? 'its Sun and Moon code, ' : '')+'and the image directory.</p>'+
              '<input type="button" value="Check the set" onclick="setimpcheck()" /> <span id="setimp-checkstatus"></span><div id="setimp-checkbody"></div>';
   $('#setimp-register').html(html);
@@ -608,7 +640,7 @@ function setimprendercheck() {
   // registration form
   var esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   var pos = c.sortat >= 0 ? c.sortat : st.sortregex.length;
-  html += '<details'+(c.sortat < 0 || !c.arcs.length || (st.snm && c.snmcode != pr.snm) ? ' open' : '')+'><summary>Register</summary><table class="setimp-params">';
+  html += '<details'+(!setimp.result.playtest && (c.sortat < 0 || !c.arcs.length || (st.snm && c.snmcode != pr.snm)) ? ' open' : '')+'><summary>Register</summary><table class="setimp-params">';
   html += '<tr><td>Sort position</td><td><select id="setimp-r-pos"><option value="">leave as is</option>'+
           st.sortregex.map((rx, i) => '<option value="'+i+'"'+(c.sortat < 0 && i == st.sortregex.length - 1 ? ' selected' : '')+'>before #'+i+' '+setimpesc(rx)+'</option>').join('')+
           '<option value="'+st.sortregex.length+'"'+(c.sortat < 0 ? '' : '')+'>at the end</option></select>'+
@@ -683,6 +715,7 @@ function setimpimagecheck() {
 function setimpimageupload() {
   loadmassimage();
   $('#massimagestub').val(setimp.result.params.imagehash);
+  $('#massimageplaytest').prop('checked', false);   // the cards name their files already; the stub has the random piece
   $('html, body').animate({scrollTop: $('#massimage').offset().top - 60}, 200);
 }
 
@@ -696,9 +729,14 @@ function setimpplanstatus(msg, cls) {
 
 function setimpdoplan() {
   var r = setimp.result;
+  // the server says back which group it matched for: without that the cards would go in public
+  if(r.playtest && (setimp.match || {}).playtest !== r.playtest) {
+    setimpplanstatus('Wait for the check against the live cards (step 2) to finish: it has to confirm the playtest group first.', 'error');
+    return;
+  }
   setimpplanstatus('Planning (reads every live card; about 10 seconds)...');
   $('#setimp-live, #setimp-bugs').empty();
-  setimpapi('plan', {"params": r.params, "profile": r.profile, "overrides": setimp.overrides, "accept": Object.keys(setimp.accept || {}),
+  setimpapi('plan', {"params": r.params, "playtest": r.playtest, "profile": r.profile, "overrides": setimp.overrides, "accept": Object.keys(setimp.accept || {}),
                      "description": $('#setimp-desc').length ? $('#setimp-desc').val() : '',
                      "registration": setimp.registration || null,
                      "csv": setimp.csv ? {"name": setimp.csv.name, "text": setimp.csv.text} : null,
@@ -786,6 +824,9 @@ function setimprenderplan() {
           ' &middot; '+p.counts.new+' new cards'+(p.cardids ? ' (cardids '+p.cardids[0]+'-'+p.cardids[1]+')' : '')+', '+
           p.counts.printings+' reprint printings on '+p.counts.reprinted+' cards, '+
           (p.counts.duplicates ? p.counts.duplicates+' duplicates skipped, ' : '')+p.counts.images+' images</p>';
+  if(p.playtest) {
+    html += '<p class="playtestnote"><b>Playtest set</b>: every new card is hidden from everyone but the group <b>'+setimpesc(p.playtest)+'</b>.</p>';
+  }
   var acceptfor = function(line) { var v = setimpproblemvalue(p, line); return v ? ' '+setimpacceptbox(v.key) : ''; };
   html += setimplist('problems', p.problems, 'setimp-problems', 50, acceptfor)+setimplist('warnings', p.warnings, 'setimp-warnings', 10)+
           setimplist('notes', p.infos, 'setimp-infos', 0);
@@ -1022,7 +1063,8 @@ function setimprefreshjob() {
       // the export is optional: skip it when there's already a recent backup of the table
       var ok = p.ready, exported = ex && ex.status == 'COMPLETED';
       ah += '<p><label><input type="checkbox" id="setimp-applyok"'+(ok ? '' : ' disabled')+' onchange="$(\'#setimp-applybtn\').prop(\'disabled\', !this.checked)" /> '+
-            'Yes, write '+p.counts.new+' new cards and '+p.counts.printings+' reprint printings to the live '+setimpesc(dbinfo[setimp.db].name)+' cards</label> '+
+            'Yes, write '+p.counts.new+' new cards and '+p.counts.printings+' reprint printings to the live '+setimpesc(dbinfo[setimp.db].name)+' cards'+
+            (p.playtest ? ', hidden for the playtest group '+setimpesc(p.playtest) : '')+'</label> '+
             '<input type="button" id="setimp-applybtn" value="Apply" disabled onclick="setimpapply()" />'+
             (!ok ? ' <small>the plan has problems</small>' :
              exported ? '' : ' <small>no export for this import: only Apply if the table has a recent backup</small>')+'</p>';
