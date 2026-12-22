@@ -414,6 +414,7 @@ dt .rulingsfoldbtn { display: inline-block; width: 1em; margin-left: -1em; text-
 #traitpop .traitpophead { font-weight: bold; margin-bottom: 4px; }
 #traitpop .traitpopbook { border-left: solid var(--rule) 3px; padding-left: 4px; margin-bottom: 6px; }
 #traitpop .traitpopfoot, .traitwhy { color: var(--text-5); font-size: 90%; }
+.playtestnote { margin: 0 0 8px; padding: 6px 10px; border-left: solid 4px var(--warn-1); background: var(--warn-bg); color: var(--warn-3); }
 .traitfan { color: var(--warn-2); border: solid var(--warn-2) 1px; border-radius: 3px; padding: 0 3px; font-size: 80%; font-weight: normal; white-space: nowrap; }
 .traitprint { color: #fff; background: #2a6e3f; border-radius: 3px; padding: 0 4px; font-size: 85%; font-weight: bold; white-space: nowrap; }
 .traitchoice { border-left: solid var(--rule) 3px; padding-left: 6px; margin-bottom: 8px; }
