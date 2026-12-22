@@ -17,6 +17,12 @@ Discord, only to you; add `public:True` to post it for the whole channel.
 A server can rename its commands (e.g. `/oracle` instead of `/card`) or turn some off.
 `/oraclehelp` always shows the names that server uses.
 
+Every card, rulings, search or rule reply posted to the channel starts with the command that
+asked for it, e.g. `/card name:Kakita Toshimoko show:text`, so you can see how others found
+something and do the same. The small grey line under it shows what the channel added on its own:
+its game, if `game:` wasn't given, and any filters (see [Which game](#which-game)). Replies only
+you see leave both out.
+
 ## Which game {#which-game}
 
 Most channels have a game of their own: in #l5r the bot searches Legend of the Five Rings,

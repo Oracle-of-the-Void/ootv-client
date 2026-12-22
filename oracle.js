@@ -494,6 +494,25 @@ function freshtoken(minleft=0) {
     }).always(function() { authrefreshing = null; });
     return authrefreshing;
 }
+// Playtest cards (ootv-claude projects/playtest-cards.md; docs/admin/playtest-cards.md): a card with the field `playtest` is
+// hidden from everyone but its groups' members (the user row's playtest: {<game>: [groups]}) and holders of full
+// permission. The API leaves them out of its answers unless the login that comes with the request may see them; this sends
+// the login with every card request of such a user, wherever in the code it's made. The server decides what they see.
+function playtester() {
+    var user = cache_thing("user","data");
+    var me = user && ("oracle" in user) && user.oracle[0];
+    if(!me) { return false; }
+    var groups = me.groups || {};
+    return Object.values(me.playtest || {}).some(g => Array.isArray(g) && g.length) ||
+	Object.values(groups).some(ops => Array.isArray(ops) && ops.includes('*'));
+}
+$.ajaxPrefilter(function(opts) {
+    var path = opts.url && opts.url.indexOf(apiuri) === 0 ? opts.url.slice(apiuri.length) : '';
+    if(!/^\/(search|oracle-fetch|attributes)(\?|$)/.test(path) || !playtester()) { return; }
+    var token;
+    try { token = getidtoken(); } catch(e) { return; }   // signed out: the public answers
+    opts.headers = $.extend({}, opts.headers, {'Authorization': token});
+});
 // an API call answered 401 (the token expired, e.g. the computer slept): refresh the token, or ask the
 // user to log in again in a pop-up, then resend the call. Its own callbacks and promises only see the
 // outcome of the resend, so nothing is lost and the page doesn't reload.
@@ -2903,8 +2922,15 @@ function listtradeset(listid, el) {
     $(el).val(on ? 'false' : 'true');
   });
 }
+var listplaytestsaid = null;
 // a list update the server refused: say why (listinfoupdate's failed hook gets no message, so this reads it)
 $(document).ajaxError(function(e, xhr, settings) {
+  // a list with playtest cards on it can't be shared, and a shared one can't take them
+  if(xhr.status == 400 && xhr.responseJSON && xhr.responseJSON.playtest) {
+    if(listplaytestsaid != xhr.responseJSON.error) { alert(xhr.responseJSON.error); }   // once: a failed save is retried
+    listplaytestsaid = xhr.responseJSON.error;
+    return;
+  }
   if(settings.url && settings.url.indexOf('updatefield=trade') >= 0 && xhr.status == 400) {
     alert((xhr.responseJSON && xhr.responseJSON.error) || "Couldn't open this list to trade");
   }
@@ -2964,7 +2990,9 @@ function cardeditor(cardid=null,printid=null) {
 // directory and printing.image[] holds {master, details, select} file names, so the URL
 // is imageuri + imagehash + "/" + file. A printing has one directory, so every image of
 // a printing lives in it. Uploads add to image[]; they never drop existing images.
-function imageuploaddefaults(cardid,printid,printing) {
+// playtest: a playtest card's image. Its file can be opened by anyone who has the address, so the name gets a random piece:
+// set initials and a number could be guessed
+function imageuploaddefaults(cardid,printid,printing,playtest=false) {
   var hasimages = !!(printing.image && printing.image.length);
   var hash = (typeof printing.imagehash === 'string') ? printing.imagehash : '';
   if(!hash && printing.set && printing.set[0]) {
@@ -2977,6 +3005,7 @@ function imageuploaddefaults(cardid,printid,printing) {
   var stem = own ? own.master.replace(/_master\.[a-z]+$/i,'')
            : (hash && printing.number && printing.number[0]) ? hash+'_'+String(printing.number[0]).padStart(3,'0')
            : cardid+'_'+printid;
+  if(playtest && !own) { stem += '_'+randomname(); }
   if(hasimages) {
     // another image of the same printing: number it past the ones already there
     var n = printing.image.length+1;
@@ -3021,6 +3050,9 @@ var CARDIMAGESIZES = {
   "select": {"w": 210, "h": 210, "q": 0.80},
   "large": {"short": 1490, "q": 0.70}
 };
+function randomname() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+}
 function cardimagenames(stem) {
   var names = {};
   Object.keys(CARDIMAGESIZES).forEach(k => { names[k] = stem+'_'+k+'.webp'; });
@@ -3230,7 +3262,7 @@ function loadmassimage() {
 // What a chosen file uploads as: name.png -> name_master.webp, name_details.webp, ... (cardimagenames; a name
 // already ending _master keeps its stem). Characters other than letters, digits, _ . - become _.
 // _details/_select/_large files are skipped, since they're made from the master.
-function massimageitem(file) {
+function massimageitem(file,playtest=false) {
   var item = {"file": file};
   var m = /^(.*?)(_master|_details|_select|_large)?\.(png|jpe?g|webp)$/i.exec(file.name);
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)) { item.skip = 'not a PNG, JPEG or WebP'; }
@@ -3239,6 +3271,7 @@ function massimageitem(file) {
   else {
     var stem = m[1].replace(/[^A-Za-z0-9_.-]/g,'_');
     if(stem != m[1]) { item.renamed = true; }
+    if(playtest) { stem += '_'+randomname(); }
     item.names = cardimagenames(stem);
   }
   return item;
@@ -3358,7 +3391,7 @@ function massimagestop() {
 }
 
 function massimagecontrols(disabled) {
-  $('#massimagecheck, #massimagestub, #massimagedir, #massimagefiles, #massimageoverwrite').prop('disabled',disabled);
+  $('#massimagecheck, #massimagestub, #massimagedir, #massimagefiles, #massimageoverwrite, #massimageplaytest').prop('disabled',disabled);
 }
 
 function massimagecheck() {
@@ -3374,7 +3407,7 @@ function massimagecheck() {
     .filter(f => !f.name.startsWith('.'));
   if(!chosen.length) { status('Choose a folder or some image files first.',1); return; }
 
-  var items = chosen.map(massimageitem);
+  var items = chosen.map(f => massimageitem(f,$('#massimageplaytest').is(':checked')));
   var seen = {};
   items.forEach(function(item) {
     if(!item.names) { return; }
@@ -8299,6 +8332,10 @@ function cardhtml(carddata,prid=null,qs=null) {
   var shown = markprinteddiffs(bubbleup([carddata],qs,prid))[0];
   var html = getactivetemplate('card').render(shown,tmpl);
   pending.forEach(function(f) { delete carddata[f]; delete shown[f]; });
+  if(carddata.playtest !== undefined) {
+    html = '<div class="playtestnote"><b>Playtest card</b>: hidden from the public. Please don\'t share it.'+
+      (cardeditallowed() ? ' Groups: '+htmlEncode([].concat(carddata.playtest).join(', ') || 'none')+'.' : '')+'</div>'+html;
+  }
   return {"html": html, "shown": shown};
 }
 
