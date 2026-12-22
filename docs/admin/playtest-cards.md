@@ -35,26 +35,51 @@ isn't a staff permission and gives no other rights. They see the cards after rel
 **A whole set**: Admin → Data → Set import has a *Playtest group* answer in step 1 that hides every card of the import. See
 [Set import](set-import.md).
 
-It is per card, not per printing. To playtest a change to an existing card, add a separate playtest
-card; the field on the live card would hide it from everyone.
+To playtest a change to an existing card, add a separate playtest card and leave the live one alone.
 
-## Decks
+## Restrictions
 
-Playtesters put these cards in lists like any other. A list with one on it stays **Private**: it can't be made
-Public or Unlisted or opened to trade, and a shared list won't take one.
+### Cards
 
-## On the play table
+- The field is for the whole card, never one printing. Putting it on a live card hides that card from everyone, and
+  the public decks it's on can't be saved until they're made Private or the card comes off. Don't.
+- The field needs at least one group. An empty one is refused.
+- To edit a playtest card, a person needs the `update` permission *and* the group (or full permission).
+- Nothing in search results or lists marks a card as a playtest card. The card's own page does.
+- These show public cards only, to playtesters too: browse pages, card counts, most played, the update log and the Discord bot.
 
-A saved deck with playtest cards loads for a player who may see them; for anyone else those cards are left out, and
-the log says so by number. A card with no play code is played by hand, like any other.
+### Decks and lists
 
+- A list with a playtest card on it stays **Private**. It can't be made Public or Unlisted or opened to trade, and a new list can't
+  start out Public with one on it.
+- A Public or Unlisted list can't have one added: make the list Private first. This goes for admins editing someone's list too.
+- A pasted or imported decklist finds public cards only. Add playtest cards from the site.
+
+### Play table
+
+- Only a saved deck brings playtest cards, and only for a player who may see them. For anyone else they're left out, and the log
+  says so by number. A card with no play code is played by hand, like any other.
 - The opponent sees a playtest card once it's played or shown, even outside the group. Before that they aren't told of it.
-- When the game is over, both players can open the whole game, with both decks: play only people you'd show the cards.
-- Such a game can't be made public.
-- A pasted decklist finds public cards only: use a saved deck.
+- Once the game is over, **both players can open the whole game, with both decks**, cards that never came up included.
+  Play only people you'd show the cards to.
+- A game with playtest cards can't be made public.
+
+### Images
+
+- **An image isn't protected, only hard to find.** Anyone who has its address can open it, so don't pass addresses on.
+- Keep the random piece in the file name. A name like the set's initials and a number can be guessed.
+
+### Whole sets
+
+- Don't register the set (order, arc, Sun and Moon code) before release: that makes its name public.
+- Rows never become printings of public cards; each is a card of its own.
+- An ordinary import ignores playtest cards when it looks for reprints.
 
 ## Releasing one
 
 Open it in the card editor, remove the `playtest` field and Commit. The editor asks first. It shows in search
 within a few seconds. Its image keeps its address, and its update history from playtesting becomes
 visible with it.
+
+There's no button to release a whole set: take the field off each card, and register the set. Decks don't change by
+themselves: their owners can make them Public once every card on them is.
