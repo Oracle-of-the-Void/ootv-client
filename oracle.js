@@ -644,6 +644,7 @@ function userinfocallback() {
     applyfavoritegame();
     msgunread();
     applysavedtheme();
+    adminwaitingopen();
 }
 // the name to show: the one saved on the user (firstname/lastname, editable on Settings, #21), else the login's
 function username(user) {
@@ -3239,7 +3240,7 @@ function uploadimagetrigger() {
 var massimagerun = null;    // the upload in progress: {stop}
 var massimageplan = null;   // the checked files waiting for Upload: {db, stub, imageuri, items, todo}
 function loadmassimage() {
-  showadmintab('data');
+  adminpage('mass-image-upload');
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#discordadmin').empty();
   $('#artistsadmin').empty();
@@ -3322,7 +3323,7 @@ function massimagerow(item,imageuri) {
 // Admin -> Set import / Import profiles: setimport-etl.js and setimport.js load on demand, then
 // setimportopen() or importprofilesopen() (in setimport.js) draws the panel
 function loadsetimport(open) {
-  showadmintab(open == 'importprofilesopen' ? 'config' : 'data');
+  adminpage(open == 'importprofilesopen' ? 'import-profiles' : 'set-import');
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#discordadmin').empty();
   $('#artistsadmin').empty();
@@ -3345,7 +3346,7 @@ function artcheckload() {
 }
 
 function loadartcheck(cardid, printingid) {
-  showadmintab('data');
+  adminpage('artist-check');
   $('#artistsadmin').empty();
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#discordadmin').empty();
@@ -8527,7 +8528,7 @@ function artistmodal(el) {
     (artistsallowed() ? '<p class="artisthost"><a href="" class="artistedit">Edit this entry</a> (Admin → Data → Artists)</p>' : ''));
   $('#modal').addClass('artistmodal');
   $('#modal .artistsearch').on('click', function() { nomodal(); window.location.hash = hash; });
-  $('#modal .artistedit').on('click', function() { nomodal(); showview('resultadmin'); loadartistsadmin(name); return false; });
+  $('#modal .artistedit').on('click', function() { nomodal(); loadartistsadmin(name); return false; });
   artistinfo[name] = artistinfo[name] || $.ajax({url: apiuri+'/artist', data: {name: name}, dataType: 'json', timeout: 10000});
   artistinfo[name].done(function(a) {
     var links = (a.links || []).filter(l => /^https?:\/\//.test(l.url));
@@ -11147,8 +11148,34 @@ function checkversion() {
       if(data.version && data.version != ootvversion) $('#newversion').show();
     });
 }
-// admin page tabs: the button and div with the same data-admintab; kept for the session
+// Admin pages and their addresses: #admin=<page>, #admin=<tab>, #admindoc=<name of docs/admin/*.md> (docs/admin/admin-links.md).
+// tab: the tab it's on; panel: the div it draws in; open(item): draws it; item: which ones an address may name (users: a uid)
+// A loader calls adminpage() first, which puts its address in the address bar. The links in index.html name the page
+// (data-adminpage, data-adminitem) and get their href here, so they can be copied or opened in a new tab.
+var ADMINPAGES = {
+  'new-card': {tab: 'data', open: function() { adminnewcard(); }},
+  'mass-image-upload': {tab: 'data', panel: '#massimage', open: function() { loadmassimage(); }},
+  'set-import': {tab: 'data', panel: '#setimport', open: function() { loadsetimport('setimportopen'); }},
+  'artists': {tab: 'data', panel: '#artistsadmin', item: /^.{1,200}$/, open: function(item) { loadartistsadmin(item || undefined); }},
+  'artist-check': {tab: 'data', panel: '#artcheck', open: function() { loadartcheck(); }},
+  'fields': {tab: 'config', panel: '#fielddescs', item: /^shared$/, open: function(item) { loadfielddescs(item ? 'all' : undefined); }},
+  'game-config': {tab: 'config', panel: '#gameconfigadmin', open: function() { loadgameconfigadmin('game'); }},
+  'templates': {tab: 'config', panel: '#templatesadmin', open: function() { loadgameconfigadmin('templates'); }},
+  'import-profiles': {tab: 'config', panel: '#importprofiles', open: function() { loadsetimport('importprofilesopen'); }},
+  'discord': {tab: 'config', panel: '#discordadmin', open: function() { loaddiscord(); }},
+  'limits': {tab: 'config', panel: '#limitsadmin', open: function() { loadlimitsadmin(); }},
+  'update-log': {tab: 'audit', panel: '#updatelogpage', open: function() { loadupdatelogpage(); }},
+  'login-log': {tab: 'audit', panel: '#loginlog', open: function() { loadloginlog(); }},
+  'usage': {tab: 'audit', panel: '#usageadmin', open: function() { loadusageadmin(); }},
+  'patreon': {tab: 'audit', panel: '#patreonadmin', open: function() { loadpatreonadmin(); }},
+  'users': {tab: 'audit', panel: '#useradmin', item: /^\d{1,20}$/, open: function(item) { loaduseradmin(item); }},
+  'audit-log': {tab: 'audit', panel: '#auditlogadmin', item: /^(list|user)-\d{1,20}$/, open: function(item) { loadauditlogadmin(item ? item.replace('-','#') : undefined); }},
+  'docs': {tab: 'docs', panel: '#admindoc', item: /^[\w-]{1,60}$/, open: function(item) { loadadmindoc(item); }}
+};
+var ADMINTABS = ['data','config','audit','docs'];
+// the tab showing, and the page last opened (one at a time: every loader empties the others' panels)
 var admintab = 'data';
+var adminstate = {page: null, item: null};
 function showadmintab(key) {
   admintab = key;
   $('#resultadmin [data-admintab]').each(function() {
@@ -11159,7 +11186,113 @@ function showadmintab(key) {
       $(this).toggle(on);
     }
   });
+  $('#resultadmin a[data-adminpage]').each(function() {
+    $(this).attr('href', statehash({view: 'admin', page: $(this).attr('data-adminpage'), item: $(this).attr('data-adminitem') || null}));
+  });
 }
+// a tab clicked: its address, or its open page's
+function admintabclick(key) {
+  showadmintab(key);
+  seturl(viewstate('admin'));
+}
+// a page is being opened: its tab, its address, and the Admin view when something else is showing
+function adminpage(page, item) {
+  var known = item !== undefined && item !== null && ADMINPAGES[page].item && ADMINPAGES[page].item.test(String(item));
+  if(page != adminstate.page) { adminclear(); }
+  adminstate = {page: page, item: known ? String(item) : null};
+  admintab = ADMINPAGES[page].tab;
+  // only its own panel shows: another page's answer arriving late draws out of sight
+  Object.keys(ADMINPAGES).forEach(function(k) { if(ADMINPAGES[k].panel) { $(ADMINPAGES[k].panel).toggle(k == page); } });
+  if(resultviewid() == 'resultadmin') {
+    showadmintab(admintab);
+    seturl(viewstate('admin'));
+  } else {
+    showview('resultadmin');
+  }
+}
+// the open page moved to one of its items (a user, an artist, a log target), or back to none
+function adminitem(page, item) {
+  if(adminstate.page == page && resultviewid() == 'resultadmin') { adminpage(page, item); }
+}
+// parsehash()'s parts -> {tab, page, item}; anything unknown is the Data tab
+function adminparse(m) {
+  if(m.admindoc !== undefined) {
+    return ADMINPAGES.docs.item.test(m.admindoc) ? {tab: 'docs', page: 'docs', item: m.admindoc} : {tab: 'docs'};
+  }
+  if(typeof m.admin != 'string') { return {tab: 'data'}; }
+  if(ADMINTABS.includes(m.admin)) { return {tab: m.admin}; }
+  if(!Object.prototype.hasOwnProperty.call(ADMINPAGES, m.admin)) { return {tab: 'data'}; }
+  var p = ADMINPAGES[m.admin], item = null;
+  try { item = decodeURIComponent(m.adminitem || ''); } catch(e) {}
+  return {tab: p.tab, page: m.admin, item: p.item && p.item.test(item || '') ? item : null};
+}
+// closes the open page (forms with work in progress are only hidden, as the loaders do)
+function adminclear() {
+  $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin, #discordadmin, #admindoc, #updatelogpage, #fielddescs, #gameconfigadmin, #templatesadmin, #artistsadmin, #limitsadmin').empty();
+  $('#massimage, #setimport, #importprofiles, #artcheck').hide();
+  adminstate = {page: null, item: null};
+}
+// what an address asks for (urlparser). The page already open is only shown again, so what was typed there stays
+function adminrestore(s) {
+  if(s.page && !(s.page == adminstate.page && (s.item || null) == adminstate.item)) {
+    adminopen(s.page, s.item);
+    return;
+  }
+  if(!s.page && adminstate.page && ADMINPAGES[adminstate.page].tab == s.tab) { adminclear(); }
+  admintab = s.tab;
+  showadmintab(s.tab);
+  if(resultviewid() == 'resultadmin') { seturl(viewstate('admin'), true); } else { showview('resultadmin'); }
+}
+// opens a page. All but the documentation need the account: a link opened before it has loaded waits for it, and one
+// opened logged out is kept across the login (adminwaitingopen)
+var adminwaiting = null;
+function adminopen(page, item) {
+  adminwaiting = null;
+  sessionStorage.removeItem('adminwaiting');
+  var user = signedin() && cache_thing("user","data");
+  if(page == 'docs' || (user && user.oracle && user.oracle[0])) {
+    ADMINPAGES[page].open(item);
+    return;
+  }
+  adminclear();
+  adminpage(page, item);
+  if(signedin()) {
+    adminwaiting = {page: page, item: item};
+  } else {
+    sessionStorage.setItem('adminwaiting', JSON.stringify({game: database, page: page, item: item}));
+  }
+  var message = signedin() ? $('<p>').text('Loading your account...') :
+    $('<p>').append($('<a href="">').text('Log in').on('click', function() { dologin(); return false; }), ' to open this page.');
+  $(ADMINPAGES[page].panel || '#artistsadmin').show().empty().append(message);
+}
+// the account has loaded: the page waiting for it, unless they've gone somewhere else meanwhile
+function adminwaitingopen() {
+  var kept = null;
+  try { kept = JSON.parse(sessionStorage.getItem('adminwaiting')); } catch(e) {}
+  sessionStorage.removeItem('adminwaiting');
+  var w = adminwaiting || (kept && kept.game == database && ADMINPAGES[kept.page] ? kept : null);
+  adminwaiting = null;
+  if(w && ['resultadmin','resultabout','resultsearch',''].includes(resultviewid()) && /^(#game=[^#]*)?(#admin(doc)?=.*)?$/.test(location.hash)) {
+    adminopen(w.page, w.item);
+  }
+}
+// a new card is a pop-up over the Data tab, so its address becomes the tab's; the editor needs the game's card structure
+function adminnewcard(tries) {
+  if(!tries) {
+    adminclear();
+    adminrestore({tab: 'data'});
+  }
+  if(!cache_thing("structuretemplate",database) && (tries || 0) < 40) {
+    setTimeout(function() { adminnewcard((tries || 0) + 1); }, 250);
+    return;
+  }
+  cardeditor(null,null);
+}
+$(document).on('click', '#resultadmin a[data-adminpage]', function(e) {
+  if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }   // a new tab or window
+  e.preventDefault();
+  adminopen($(this).attr('data-adminpage'), $(this).attr('data-adminitem') || null);
+});
 // admin page: the live deploy (version.json, stamped by .github/stamp-version.sh) and when this
 // browser cached each of this game's selects (refetched once older than selectmaxage).
 function utcstamp(ms) {
@@ -11724,6 +11857,7 @@ function addgametolist(db) {
 // The address bar always says what's on screen, so reload, bookmarks and Back/Forward all land in the
 // same place: #game=<g>, then one of
 //   #search=<qs> | #cardid=N[,#cnprintingid=P] | #listid=N[,#share=<code>] | #publiclists=<qs> | #help=<topic>[,#helpsec=<id>] |
+//   #admin=<tab or page>[,#adminitem=<id>] | #admindoc=<name> (ADMINPAGES) |
 //   #view=<dir|public|help|settings|admin|search|card|list>
 // (the About page is #game alone). Old links (no #game, #quicksearch=, #quicksearchtitle=) still work.
 // seturl() is the only place that calls history.*: showview() calls it for every view switch.
@@ -11781,6 +11915,8 @@ function hashstate(hash) {
     return {view: 'messages', thread: m.thread};
   } else if(m.tradecard !== undefined) {
     return {view: 'trades', card: m.tradecard};
+  } else if(m.admin !== undefined || m.admindoc !== undefined) {
+    return Object.assign({view: 'admin'}, adminparse(m));
   } else if(m.view !== undefined) {
     return {view: m.view};
   }
@@ -11807,6 +11943,12 @@ function statehash(state) {
     return h+',#thread='+state.thread;
   } else if(state.view == 'trades' && state.card) {
     return h+',#tradecard='+state.card;
+  } else if(state.view == 'admin' && state.page == 'docs') {
+    return h+',#admindoc='+state.item;
+  } else if(state.view == 'admin' && state.page) {
+    return h+',#admin='+state.page+(state.item ? ',#adminitem='+encodeURIComponent(state.item) : '');
+  } else if(state.view == 'admin' && state.tab && state.tab != 'data') {
+    return h+',#admin='+state.tab;
   } else if(state.view == 'about') {
     return h;
   }
@@ -11823,6 +11965,9 @@ function viewstate(view) {
     return {view: view, listid: $('#lastlistid').val() || null};
   } else if(view == 'public') {
     return {view: view, pq: lastpublicquery || null};
+  } else if(view == 'admin') {
+    // the open page, unless another tab was clicked since
+    return adminstate.page && ADMINPAGES[adminstate.page].tab == admintab ? {view: view, tab: admintab, page: adminstate.page, item: adminstate.item} : {view: view, tab: admintab};
   } else if(view == 'help') {
     return {view: view, topic: helpstate.topic, sec: helpstate.sec};
   } else if(view == 'messages') {
@@ -12053,6 +12198,9 @@ function urlparser(keepfilters=false) {
 	  tradestate.card = parseInt(matchstruct['tradecard'], 10) || null;
 	  urlrestoring = 'trades';
 	  tradeviewshow('resulttrades');
+  } else if(typeof(matchstruct['admin']) != 'undefined' || typeof(matchstruct['admindoc']) != 'undefined' || matchstruct['view'] == 'admin') {
+	  urlrestoring = 'admin';
+	  adminrestore(adminparse(matchstruct));
   } else if(typeof(matchstruct['view']) != 'undefined') {
 	  if(matchstruct['view'] == 'messages' || matchstruct['view'] == 'trades') {
 	    if(matchstruct['view'] == 'messages') msgstate = {thread: null, other: null, othername: null, context: null};
@@ -12216,7 +12364,7 @@ function onchangesub(key,nound,noundsub,db) {
 var cursors_loginlog = [null];
 var page_loginlog = 0;
 function loadloginlog(page) {
-  showadmintab('audit');
+  adminpage('login-log');
   if(page === undefined) { page = 0; }
   if(page === 0) { cursors_loginlog = [null]; }
   $('#admindoc').empty();
@@ -12260,7 +12408,7 @@ var discordgames = [], discordcommands = [];
 // what each bot command does, shown beside its name (a server can rename them); others show their key
 var discordcommandlabels = {card: 'One card', cardtext: 'Card text', rulings: 'Rulings', search: 'Search', rule: 'Rulebook lookup', oraclebug: 'Bug report', oraclehelp: 'Help'};
 function loaddiscord(note) {
-  showadmintab('config');
+  adminpage('discord');
   $('#limitsadmin').empty();
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#artistsadmin').empty();
@@ -12471,7 +12619,7 @@ function discordtest(btn) {
 // Links to another docs/admin .md file open in the same viewer.
 var markedurl = 'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js';
 function loadadmindoc(name) {
-  showadmintab('docs');
+  adminpage('docs', name);
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#discordadmin').empty();
   $('#artistsadmin').empty();
@@ -12643,7 +12791,7 @@ function fieldsettingtext(v) {
 
 // Admin → Game config and Admin → Templates (gameconfigadmin.js, loaded on first use): which = 'game' or 'templates'
 function loadgameconfigadmin(which) {
-  showadmintab('config');
+  adminpage(which == 'templates' ? 'templates' : 'game-config');
   var open = function() { gcadminopen(which); };
   if(window.gcadminloaded) { open(); return; }
   $.ajax({url: 'gameconfigadmin.js?v='+ootvversion, dataType: 'script', cache: true})
@@ -12654,7 +12802,7 @@ function loadgameconfigadmin(which) {
 // Admin → Config → Limits (limitsadmin.js, loaded on first use): per-level limits of the photo
 // features (all/artphoto); site admins only
 function loadlimitsadmin() {
-  showadmintab('config');
+  adminpage('limits');
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin, #discordadmin, #admindoc, #updatelogpage, #fielddescs, #gameconfigadmin, #templatesadmin, #artistsadmin').empty();
   $('#massimage, #setimport, #importprofiles, #artcheck').hide();
   var user = cache_thing("user","data");
@@ -12670,7 +12818,7 @@ function loadlimitsadmin() {
 // Admin → Audit → Usage (usageadmin.js, loaded on first use): every use of the photo features,
 // from oracle-all-usage; site admins only
 function loadusageadmin() {
-  showadmintab('audit');
+  adminpage('usage');
   $('#loginlog, #discordadmin, #admindoc, #updatelogpage, #fielddescs, #gameconfigadmin, #templatesadmin, #artistsadmin, #limitsadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#massimage, #setimport, #importprofiles, #artcheck').hide();
   var user = cache_thing("user","data");
@@ -12686,7 +12834,6 @@ function loadusageadmin() {
 // Admin → Audit → Users and Audit log (useradmin.js, loaded on first use; POST /admin): look up and edit
 // accounts, and what admins did with other people's data; site admins only. uid / target open one at once.
 function useradminload(panel, open) {
-  showadmintab('audit');
   $('#loginlog, #usageadmin, #patreonadmin, #discordadmin, #admindoc, #updatelogpage, #fielddescs, #gameconfigadmin, #templatesadmin, #artistsadmin, #limitsadmin, #useradmin, #auditlogadmin').empty();
   $('#massimage, #setimport, #importprofiles, #artcheck').hide();
   var user = cache_thing("user","data");
@@ -12699,16 +12846,18 @@ function useradminload(panel, open) {
     .fail(function() { $(panel).html('<span class="error">Could not load the admin page.</span>'); });
 }
 function loaduseradmin(uid) {
+  adminpage('users', uid);
   useradminload('#useradmin', function() { useropen(); if(uid) { userget(uid); } });
 }
 function loadauditlogadmin(target) {
+  adminpage('audit-log', typeof target == 'string' ? target.replace('#','-') : null);
   useradminload('#auditlogadmin', function() { auditopen(typeof target == 'string' ? target : ''); });
 }
 
 // Admin → Audit → Patreon supporters (patreonadmin.js, loaded on first use): every Patreon member with
 // their Oracle account and Discord user, from oracle-all-patreon; site admins only
 function loadpatreonadmin() {
-  showadmintab('audit');
+  adminpage('patreon');
   $('#loginlog, #usageadmin, #discordadmin, #admindoc, #updatelogpage, #fielddescs, #gameconfigadmin, #templatesadmin, #artistsadmin, #limitsadmin, #useradmin, #auditlogadmin').empty();
   $('#massimage, #setimport, #importprofiles, #artcheck').hide();
   var user = cache_thing("user","data");
@@ -12724,7 +12873,7 @@ function loadpatreonadmin() {
 // Admin → Artists (artistsadmin.js, loaded on first use): the oracle-all-artists entries the artist
 // modal shows. name: an entry to open (the modal's Edit link).
 function loadartistsadmin(name) {
-  showadmintab('data');
+  adminpage('artists', name);
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin, #discordadmin, #admindoc, #updatelogpage, #fielddescs, #gameconfigadmin, #templatesadmin, #limitsadmin').empty();
   $('#massimage, #setimport, #importprofiles, #artcheck').hide();
   var open = function() { artistsopen(name === undefined ? null : name); };
@@ -12746,7 +12895,7 @@ function artistsallowed() {
 // Admin → Fields: this game's descriptions and field list settings, or the shared ones (target 'all')
 var fielddescsview = {target: null, only: false};
 function loadfielddescs(target) {
-  showadmintab('config');
+  adminpage('fields', target == 'all' ? 'shared' : null);
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#discordadmin').empty();
   $('#artistsadmin').empty();
@@ -12867,7 +13016,7 @@ function fielddescssave() {
 const updatelogpagesize = 30;
 var cursors_updatelog = [null], page_updatelog = 0, updatelogfilter = {}, updatelogfacets = {};
 function loadupdatelogpage() {
-  showadmintab('audit');
+  adminpage('update-log');
   $('#loginlog, #usageadmin, #patreonadmin, #useradmin, #auditlogadmin').empty();
   $('#discordadmin').empty();
   $('#artistsadmin').empty();
