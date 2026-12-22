@@ -1,6 +1,6 @@
 # Set import and import profiles
 
-Last updated: 2026-11-23
+Last updated: 2026-12-21
 
 **Admin → Data → Set import (this game)** takes a set's spreadsheet to cards on the live site. It replaces
 `new-set.py`, `proc.sh`/`parse.jq` and `set-import.py` on the jump box (ootv-import STEPS.md).
@@ -108,6 +108,23 @@ Both need the `setimport` permission (or `*`) for the game.
 Closing the tab mid-way is safe. Open the import again from **Earlier imports** at the top
 and continue. An import that stops mid-way is marked *interrupted* after 10 minutes without
 activity (Apply continues it), and an alert goes to the phone.
+
+## A playtest set
+
+Type a **Playtest group** in step 1 and every new card of the import is a [playtest card](playtest-cards.md):
+hidden from everyone but that group. Leave it empty for an ordinary, public set. The plan and the Apply
+confirmation both name the group. Changing it after *Pre-Process Cards* throws the plan away, so run that again.
+
+What is different for such a set:
+
+- **Image stub**: it ends in a random piece (`KOT_ptk7m2x9qa4c`), because anyone with an image's address can open it. Keep it, and
+  write it down: importing the set again needs the same stub.
+- **Don't register the set.** Registering puts its name in the public set order and arcs, so Plan only warns about it. Register
+  it when the cards are released.
+- **Matching** looks only at the group's own hidden cards, so importing the set again finds them as duplicates. A row with a public
+  card's title becomes its own hidden card, even marked `Reprint`: a printing added to a public card would be public.
+  Plan lists those rows. A public card can't be picked for one either.
+- An ordinary import never matches hidden cards; Plan lists the new cards that share a title with one.
 
 ## Import profiles
 
