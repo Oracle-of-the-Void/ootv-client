@@ -45,7 +45,13 @@ Public or Unlisted or opened to trade, and a shared list won't take one.
 
 ## On the play table
 
-The play table doesn't load playtest cards yet: a deck with one opens without it.
+A saved deck with playtest cards loads for a player who may see them; for anyone else those cards are left out, and
+the log says so by number. A card with no play code is played by hand, like any other.
+
+- The opponent sees a playtest card once it's played or shown, even outside the group. Before that they aren't told of it.
+- When the game is over, both players can open the whole game, with both decks: play only people you'd show the cards.
+- Such a game can't be made public.
+- A pasted decklist finds public cards only: use a saved deck.
 
 ## Releasing one
 
