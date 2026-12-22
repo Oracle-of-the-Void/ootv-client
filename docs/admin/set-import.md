@@ -119,8 +119,8 @@ What is different for such a set:
 
 - **Image stub**: it ends in a random piece (`KOT_ptk7m2x9qa4c`), because anyone with an image's address can open it. Keep it, and
   write it down: importing the set again needs the same stub.
-- **Don't register the set.** Registering puts its name in the public set order and arcs, so Plan only warns about it. Register
-  it when the cards are released.
+- **Don't register the set.** Registering puts its name in the public set order and arcs, so Plan only warns about it. When
+  you're ready to release the set, ask Don: that's when it gets registered.
 - **Matching** looks only at the group's own hidden cards, so importing the set again finds them as duplicates. A row with a public
   card's title becomes its own hidden card, even marked `Reprint`: a printing added to a public card would be public.
   Plan lists those rows. A public card can't be picked for one either.
