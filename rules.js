@@ -433,6 +433,7 @@ function rulesdrawreader() {
     '</div>'+
     '</div>');
   $('body').addClass('rulesreading');
+  rulesunzoompage();
   window.scrollTo(0, 0);   // the whole reader on screen, wherever the shelf was scrolled to
   rulesdrawpanel();
   rulessizestage();
@@ -452,9 +453,32 @@ function rulesdrawreader() {
     }
   }, {passive: false});
   // the phone's own pinch-zoom of the whole page would fight ours (iOS doesn't always honour touch-action: none)
-  var nogesture = function(e) { e.preventDefault(); };
+  var nogesture = function(e) { if(!rulespagezoomed()) { e.preventDefault(); } };
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(t) { stage.addEventListener(t, nogesture, {passive: false}); });
-  stage.addEventListener('touchmove', function(e) { if(!rulesselecting()) { e.preventDefault(); } }, {passive: false});
+  stage.addEventListener('touchmove', function(e) { if(!rulesselecting() && !rulespagezoomed()) { e.preventDefault(); } }, {passive: false});
+}
+
+// The phone's own zoom of the whole page (pinched on the shelf before the book was opened): the stage takes
+// every touch, so nothing would be left to pinch back out with, and the reader wouldn't fit the screen.
+// Opening a book takes the page back to 1x (a viewport capped at 1x resets it, then the cap comes off so
+// the page can still be zoomed). Where the browser won't reset it, the stage leaves fingers to the browser
+// while the page is zoomed (rulespagezoom), so a pinch out still works; at 1x the book's own gestures are back.
+function rulespagezoomed() {
+  return !!(window.visualViewport && window.visualViewport.scale > 1.01);
+}
+function rulesunzoompage() {
+  if(!rulespagezoomed()) { return; }
+  var meta = document.querySelector('meta[name=viewport]');
+  if(!meta) { return; }
+  var was = meta.getAttribute('content');
+  meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
+  setTimeout(function() { meta.setAttribute('content', was); rulespagezoomclass(); }, 300);
+}
+function rulespagezoomclass() {
+  $('body').toggleClass('rulespagezoom', rulespagezoomed());
+}
+if(window.visualViewport) {
+  window.visualViewport.addEventListener('resize', rulespagezoomclass);
 }
 
 // Full screen: the reader covers the window (rulesfull), and the browser goes full screen where it can
@@ -1207,6 +1231,7 @@ $(document).on('pointerdown', '#rulesarea .rulesstage', function(ev) {
   if(e.pointerType == 'mouse' && e.button != 0) { return; }
   // selecting text: a mouse or pen drags a selection, and fingers are the browser's (scroll, long-press to select)
   if(rulesselecting()) { return; }
+  if(rulespagezoomed()) { return; }   // the page itself is zoomed: fingers are the browser's, to pinch it back out
   rulesptrs[e.pointerId] = {x: e.clientX, y: e.clientY};
   var n = Object.keys(rulesptrs).length;
   if(n == 1) {
